@@ -36,7 +36,7 @@ export const Footer: React.FC = () => {
           </p>
           <div className="footer-cert-badge">
             <ShieldCheck size={14} color="var(--primary-moss)" />
-            <span>3NF Relational Architecture Verified</span>
+            <span>Verified Civic Dispatch Platform</span>
           </div>
         </div>
 
@@ -107,11 +107,11 @@ export const Footer: React.FC = () => {
       <div className="footer-bottom-bar">
         <div className="container footer-bottom-content">
           <div className="footer-copy">
-            &copy; 2026 Karachi Municipal Corporation. University of Karachi (BSCS) DBMS Coursework.
+            &copy; 2026 Karachi Municipal Corporation. Public Redressal Portal.
           </div>
           <div className="footer-status-indicator">
             <span className="footer-pulse-dot" />
-            <span>Relational Services Active</span>
+            <span>Services Operational</span>
           </div>
         </div>
       </div>

@@ -5,6 +5,13 @@ import { Department, Complaint, ComplaintStatus } from '../types';
 import { MapPicker } from './MapPicker';
 import { ErrorModal } from './ErrorModal';
 import {
+  sanitizePlainText,
+  sanitizePhoneInput,
+  isValidPakPhone,
+  isValidPersonName,
+  sanitizeSearchQuery,
+} from '../lib/sanitize';
+import {
   FileText,
   Search,
   Send,
@@ -155,36 +162,40 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     const errors: Record<string, string> = {};
     const list: string[] = [];
 
-    if (!citizenName.trim()) {
+    const cleanName = sanitizePlainText(citizenName, 100, false);
+    const cleanPhone = sanitizePhoneInput(phone);
+    const cleanAddress = sanitizePlainText(address, 300, false);
+    const cleanLocation = sanitizePlainText(location, 255, false);
+    const cleanDescription = sanitizePlainText(description, 2000, true);
+
+    if (!cleanName) {
       errors.name = 'Resident full name is required.';
       list.push('Full Name: Please enter your complete name.');
-    } else if (citizenName.trim().length < 3) {
-      errors.name = 'Full name must be at least 3 characters.';
-      list.push('Full Name: Must be at least 3 characters.');
+    } else if (!isValidPersonName(cleanName)) {
+      errors.name = 'Use 3–100 letters only (no HTML, symbols, or digits).';
+      list.push('Full Name: Enter a valid name using letters, spaces, dots, or hyphens.');
     }
 
-    const cleanPhone = phone.trim().replace(/[\s-]/g, '');
-    const pakPhoneRegex = /^((\+92)|(0092)|(0))?3[0-9]{9}$/;
     if (!cleanPhone) {
       errors.phone = 'Karachi contact mobile number is required.';
       list.push('Mobile Phone: Valid 11-digit mobile number required (03XX-XXXXXXX).');
-    } else if (!pakPhoneRegex.test(cleanPhone) && cleanPhone.length < 10) {
-      errors.phone = 'Please enter a valid Pakistani mobile number (03XX-XXXXXXX).';
+    } else if (!isValidPakPhone(cleanPhone)) {
+      errors.phone = 'Enter a valid Pakistani mobile number (03XX-XXXXXXX or +923XXXXXXXXX).';
       list.push('Mobile Phone: Format should be 0300-1234567 or +923001234567.');
     }
 
-    if (!address.trim()) {
-      errors.address = 'Residential address in Karachi is required.';
+    if (!cleanAddress || cleanAddress.length < 5) {
+      errors.address = 'Residential address must be at least 5 characters.';
       list.push('Residential Address: Required for municipal inspector verification.');
     }
 
-    if (!location.trim() || location.trim().length < 6) {
-      errors.location = 'Specify landmark or use Karachi Map Picker (min 6 characters).';
+    if (!cleanLocation || cleanLocation.length < 6) {
+      errors.location = 'Specify landmark or pin on the map (min 6 characters).';
       list.push('Incident Location: Pinpoint location on map or enter landmark (e.g., Near Disco Bakery).');
     }
 
-    if (!description.trim() || description.trim().length < 10) {
-      errors.description = 'Provide a brief problem description (min 10 characters).';
+    if (!cleanDescription || cleanDescription.length < 10) {
+      errors.description = 'Provide a clear problem description (min 10 characters).';
       list.push('Problem Description: Must describe the hazard or severity (minimum 10 characters).');
     }
 
@@ -205,13 +216,13 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     }
 
     onSubmitComplaint({
-      citizenName: citizenName.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
+      citizenName: sanitizePlainText(citizenName, 100, false),
+      phone: sanitizePhoneInput(phone),
+      address: sanitizePlainText(address, 300, false),
       departmentId: selectedDeptId,
-      category,
-      description: description.trim(),
-      location: location.trim(),
+      category: sanitizePlainText(category, 100, false),
+      description: sanitizePlainText(description, 2000, true),
+      location: sanitizePlainText(location, 255, false),
     });
 
     if (onShowToast) {
@@ -220,7 +231,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   };
 
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = sanitizeSearchQuery(searchQuery).toLowerCase();
     if (!q) return [];
 
     const cleanId = q.replace(/^cmp-?/i, '').replace(/^#/i, '');

@@ -3,8 +3,50 @@ Serializers for Municipal Complaint Management System (MCMS).
 Implements validation and data serialization per SRS FR-01 through FR-09.
 """
 
+import re
 from rest_framework import serializers
 from .models import Citizen, Department, Staff, Complaint, WorkOrder, DecisionAuditLog
+
+CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+SCRIPT_STYLE_RE = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+PAK_PHONE_RE = re.compile(r"^((\+92)|(0092)|(0))?3[0-9]{9}$")
+PERSON_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z\s.'-]{1,98}[A-Za-z.]$")
+
+
+def sanitize_text(value, max_len=500, allow_newlines=False):
+    """Strip HTML/scripts, control chars, and collapse excess whitespace."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        value = str(value)
+    cleaned = CONTROL_CHARS_RE.sub("", value)
+    cleaned = SCRIPT_STYLE_RE.sub("", cleaned)
+    cleaned = HTML_TAG_RE.sub("", cleaned)
+    if allow_newlines:
+        cleaned = cleaned.replace("\r\n", "\n")
+        cleaned = re.sub(r"[^\S\n]+", " ", cleaned)
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    else:
+        cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip()[:max_len]
+
+
+def normalize_phone(value):
+    """Keep only phone-safe characters and validate Pakistani mobile format."""
+    if not isinstance(value, str):
+        raise serializers.ValidationError("Phone number must be text.")
+    cleaned = re.sub(r"[^0-9+\-\s]", "", value).strip()
+    compact = re.sub(r"[\s\-]", "", cleaned)
+    if len(compact) < 8 or len(compact) > 15:
+        raise serializers.ValidationError(
+            "Phone number must contain between 8 and 15 digits."
+        )
+    if not PAK_PHONE_RE.match(compact) and not compact.isdigit():
+        raise serializers.ValidationError(
+            "Enter a valid Pakistani mobile number (e.g., 0300-1234567 or +923001234567)."
+        )
+    return cleaned[:20]
 
 
 class CitizenSerializer(serializers.ModelSerializer):
@@ -13,11 +55,22 @@ class CitizenSerializer(serializers.ModelSerializer):
         fields = ["citizen_id", "name", "phone", "address", "created_at"]
         read_only_fields = ["citizen_id", "created_at"]
 
-    def validate_phone(self, value):
-        cleaned = value.strip()
-        if len(cleaned) < 8:
+    def validate_name(self, value):
+        cleaned = sanitize_text(value, max_len=100)
+        if len(cleaned) < 3 or not PERSON_NAME_RE.match(cleaned):
             raise serializers.ValidationError(
-                "Phone number must contain at least 8 characters."
+                "Name must be 3–100 characters and contain only letters, spaces, dots, hyphens, or apostrophes."
+            )
+        return cleaned
+
+    def validate_phone(self, value):
+        return normalize_phone(value)
+
+    def validate_address(self, value):
+        cleaned = sanitize_text(value, max_len=300)
+        if len(cleaned) < 5:
+            raise serializers.ValidationError(
+                "Address must be at least 5 characters long."
             )
         return cleaned
 
@@ -154,6 +207,11 @@ class WorkOrderSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["work_order_id", "assigned_date"]
 
+    def validate_action_taken(self, value):
+        if value is None:
+            return value
+        return sanitize_text(value, max_len=2000, allow_newlines=True)
+
 
 class ComplaintSerializer(serializers.ModelSerializer):
     citizen_id = serializers.ReadOnlyField(source="citizen.citizen_id")
@@ -222,19 +280,45 @@ class ComplaintSerializer(serializers.ModelSerializer):
 
         return super().to_internal_value(data)
 
+    def validate_category(self, value):
+        cleaned = sanitize_text(value, max_len=100)
+        if len(cleaned) < 2:
+            raise serializers.ValidationError("Category must be at least 2 characters.")
+        return cleaned
+
     def validate_description(self, value):
-        if len(value.strip()) < 10:
+        cleaned = sanitize_text(value, max_len=2000, allow_newlines=True)
+        if len(cleaned) < 10:
             raise serializers.ValidationError(
                 "Complaint narrative must be at least 10 characters long (FR-02)."
             )
-        return value.strip()
+        return cleaned
 
     def validate_location(self, value):
-        if len(value.strip()) < 5:
+        cleaned = sanitize_text(value, max_len=255)
+        if len(cleaned) < 5:
             raise serializers.ValidationError(
                 "Location must be at least 5 characters long (FR-02)."
             )
-        return value.strip()
+        return cleaned
+
+    def validate_citizen_name_input(self, value):
+        return sanitize_text(value, max_len=100)
+
+    def validate_citizenName(self, value):
+        return sanitize_text(value, max_len=100)
+
+    def validate_citizen_phone_input(self, value):
+        return normalize_phone(value)
+
+    def validate_phone(self, value):
+        return normalize_phone(value)
+
+    def validate_citizen_address_input(self, value):
+        return sanitize_text(value, max_len=300)
+
+    def validate_address(self, value):
+        return sanitize_text(value, max_len=300)
 
     def create(self, validated_data):
         # Extract direct citizen creation inputs if provided (supporting both snake_case and camelCase)
@@ -250,9 +334,9 @@ class ComplaintSerializer(serializers.ModelSerializer):
             validated_data.pop("citizen_address_input", None)
             or validated_data.pop("address", None)
         )
-        c_name = str(c_name).strip() if c_name is not None else ""
-        c_phone = str(c_phone).strip() if c_phone is not None else ""
-        c_addr = str(c_addr).strip() if c_addr is not None else ""
+        c_name = sanitize_text(c_name, max_len=100) if c_name is not None else ""
+        c_phone = sanitize_text(c_phone, max_len=20) if c_phone is not None else ""
+        c_addr = sanitize_text(c_addr, max_len=300) if c_addr is not None else ""
 
         dept_id_alt = validated_data.pop("departmentId", None)
         if dept_id_alt and not validated_data.get("department"):
@@ -310,6 +394,18 @@ class DecisionAuditLogSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["audit_id", "created_at"]
 
+    def validate_alert_type(self, value):
+        cleaned = sanitize_text(value, max_len=100)
+        if not cleaned:
+            raise serializers.ValidationError("Alert type cannot be empty.")
+        return cleaned
+
+    def validate_explanation(self, value):
+        return sanitize_text(value, max_len=2000, allow_newlines=True)
+
+    def validate_suggested_action(self, value):
+        return sanitize_text(value, max_len=1000, allow_newlines=True)
+
 
 class ComplaintValidationSerializer(serializers.Serializer):
     """FR-02: Validates citizen identity and complaint inputs."""
@@ -319,11 +415,24 @@ class ComplaintValidationSerializer(serializers.Serializer):
     location = serializers.CharField(min_length=5, max_length=255)
 
     def validate_phone(self, value):
-        if not Citizen.objects.filter(phone=value.strip()).exists():
+        cleaned = normalize_phone(value)
+        if not Citizen.objects.filter(phone=cleaned).exists():
             raise serializers.ValidationError(
                 "Unregistered citizen phone. Please register citizen record first (FR-01)."
             )
-        return value.strip()
+        return cleaned
+
+    def validate_description(self, value):
+        cleaned = sanitize_text(value, max_len=2000, allow_newlines=True)
+        if len(cleaned) < 10:
+            raise serializers.ValidationError("Description must be at least 10 characters.")
+        return cleaned
+
+    def validate_location(self, value):
+        cleaned = sanitize_text(value, max_len=255)
+        if len(cleaned) < 5:
+            raise serializers.ValidationError("Location must be at least 5 characters.")
+        return cleaned
 
 
 class ComplaintCategorizationSerializer(serializers.Serializer):
