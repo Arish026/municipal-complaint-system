@@ -35,20 +35,21 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({
   }, [onDismiss]);
 
   useEffect(() => {
+    const duration = toast.type === 'error' ? 5500 : 4000;
     const timer = setTimeout(() => {
       onDismissRef.current();
-    }, 4000);
+    }, duration);
     return () => clearTimeout(timer);
-  }, []);
+  }, [toast.type]);
 
   const getIcon = () => {
     switch (toast.type) {
       case 'success':
-        return <CheckCircle2 size={18} className="toast-icon success" />;
+        return <CheckCircle2 size={17} strokeWidth={2.4} className="toast-icon success" />;
       case 'error':
-        return <AlertCircle size={18} className="toast-icon error" />;
+        return <AlertCircle size={17} strokeWidth={2.4} className="toast-icon error" />;
       default:
-        return <Info size={18} className="toast-icon info" />;
+        return <Info size={17} strokeWidth={2.4} className="toast-icon info" />;
     }
   };
 
@@ -59,10 +60,18 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({
         <strong className="toast-title">{toast.message}</strong>
         {toast.subMessage && <span className="toast-subtext">{toast.subMessage}</span>}
       </div>
-      <button className="toast-close-btn" onClick={onDismiss} aria-label="Close notification">
-        <X size={14} />
+      <button
+        type="button"
+        className="toast-close-btn"
+        onClick={onDismiss}
+        aria-label="Dismiss message"
+      >
+        <X size={14} strokeWidth={2.4} />
       </button>
-      <div className="toast-progress-bar" />
+      <div
+        className="toast-progress-bar"
+        style={{ animationDuration: toast.type === 'error' ? '5.5s' : '4s' }}
+      />
     </div>
   );
 };

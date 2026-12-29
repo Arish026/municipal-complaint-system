@@ -96,8 +96,12 @@
   margin: 0;
 }
 
-html, body {
-  max-width: 100vw;
+html {
+  min-height: 100%;
+  background-color: var(--bg-page);
+}
+
+body {
   min-height: 100vh;
   background-color: var(--bg-page);
   color: var(--text-main);
@@ -105,7 +109,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Custom Scrollbars */
@@ -4448,5 +4452,651 @@ select.form-select {
     justify-content: center;
     padding: 0.48rem 0.6rem;
     font-size: 0.8rem;
+  }
+}
+
+/* ==========================================================================
+   V2: NATIVE SCROLL, TRUE LIQUID GLASS, TACTILE ANIMATIONS, DISPATCH HIERARCHY
+   ========================================================================== */
+
+/* Keep sticky headers & native scrolling rock solid */
+.app-shell {
+  overflow-x: clip;
+}
+
+/* Rounded, genuinely translucent liquid glass surfaces (lets emerald/gold ambient glow through) */
+.app-shell.theme-liquid-glass .civic-card,
+.app-shell.theme-liquid-glass .civic-hero-card,
+.app-shell.theme-liquid-glass .work-order-card {
+  border-radius: 22px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(246, 253, 249, 0.36) 100%
+  ) !important;
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(4, 120, 87, 0.08),
+    0 14px 36px rgba(6, 17, 10, 0.08),
+    0 2px 10px rgba(4, 120, 87, 0.07) !important;
+}
+
+/* Inner glass blocks — rounded corners & true translucency */
+.app-shell.theme-liquid-glass .form-section-block,
+.app-shell.theme-liquid-glass .stat-card,
+.app-shell.theme-liquid-glass .dept-stat-card,
+.app-shell.theme-liquid-glass .alert-card,
+.app-shell.theme-liquid-glass .candidate-card,
+.app-shell.theme-liquid-glass .dispatch-complaint-summary,
+.app-shell.theme-liquid-glass .ticket-detail-card,
+.app-shell.theme-liquid-glass .map-picker-container,
+.app-shell.theme-liquid-glass .tracking-input-box,
+.app-shell.theme-liquid-glass .quick-presets-row {
+  border-radius: 18px !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.34) 100%
+  ) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px rgba(6, 17, 10, 0.06) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.app-shell.theme-liquid-glass .stat-card:hover,
+.app-shell.theme-liquid-glass .dept-stat-card:hover,
+.app-shell.theme-liquid-glass .alert-card:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(240, 253, 246, 0.56) 100%
+  ) !important;
+  border-color: rgba(5, 150, 105, 0.32) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    0 14px 30px rgba(4, 120, 87, 0.14) !important;
+}
+
+/* Rounded glass header */
+.app-shell.theme-liquid-glass .header-wrapper.persistent-navbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(242, 252, 247, 0.58) 100%
+  );
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 -1px 0 rgba(4, 120, 87, 0.12),
+    0 8px 28px rgba(6, 17, 10, 0.06);
+}
+
+/* Consolidated Nav Tab Pill — Dynamic Translucency on Hover & Active */
+.app-shell.theme-liquid-glass .portal-tabs-nav {
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 4px 16px rgba(4, 120, 87, 0.08);
+  padding: 0.25rem;
+  border-radius: 9999px;
+  gap: 0.2rem;
+}
+
+.app-shell.theme-liquid-glass .portal-tab-btn {
+  border-radius: 9999px;
+  padding: 0.44rem 0.98rem;
+  font-weight: 600;
+  color: #1e293b;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.22s ease,
+    color 0.2s ease,
+    box-shadow 0.22s ease;
+}
+
+.app-shell.theme-liquid-glass .portal-tab-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.78);
+  color: #047857;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(4, 120, 87, 0.1);
+}
+
+.app-shell.theme-liquid-glass .portal-tab-btn:active {
+  transform: scale(0.95);
+}
+
+.app-shell.theme-liquid-glass .portal-tab-btn.active {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    0 6px 18px rgba(4, 120, 87, 0.32);
+}
+
+/* Tactile Dynamic Hover, Active & Translucency Shift on ALL Interactive Controls */
+.app-shell.theme-liquid-glass .dept-card {
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+.app-shell.theme-liquid-glass .dept-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(5, 150, 105, 0.42) !important;
+  box-shadow: 0 10px 22px rgba(4, 120, 87, 0.14) !important;
+}
+
+.app-shell.theme-liquid-glass .dept-card:active {
+  transform: scale(0.94) !important;
+}
+
+.app-shell.theme-liquid-glass .cat-pill,
+.app-shell.theme-liquid-glass .preset-ticket-btn,
+.app-shell.theme-liquid-glass .btn-gps-locate,
+.app-shell.theme-liquid-glass .dispatch-selector-chip {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.18s ease,
+    box-shadow 0.2s ease !important;
+}
+
+.app-shell.theme-liquid-glass .cat-pill:hover,
+.app-shell.theme-liquid-glass .preset-ticket-btn:hover,
+.app-shell.theme-liquid-glass .btn-gps-locate:hover:not(:disabled),
+.app-shell.theme-liquid-glass .dispatch-selector-chip:hover:not(.active) {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(4, 120, 87, 0.45);
+  box-shadow: 0 6px 16px rgba(4, 120, 87, 0.14);
+}
+
+.app-shell.theme-liquid-glass .cat-pill:active,
+.app-shell.theme-liquid-glass .preset-ticket-btn:active,
+.app-shell.theme-liquid-glass .btn-gps-locate:active,
+.app-shell.theme-liquid-glass .dispatch-selector-chip:active {
+  transform: scale(0.95) !important;
+}
+
+/* Form Inputs — Rounded Translucent Glass with Glow Focus */
+.app-shell.theme-liquid-glass .form-input,
+.app-shell.theme-liquid-glass .form-select,
+.app-shell.theme-liquid-glass .form-textarea,
+.app-shell.theme-liquid-glass .tracking-search-input {
+  border-radius: 12px !important;
+  background-color: rgba(255, 255, 255, 0.54);
+  border: 1.5px solid rgba(4, 120, 87, 0.16);
+  box-shadow: inset 0 1.5px 2px rgba(6, 17, 10, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-shell.theme-liquid-glass .form-input:hover,
+.app-shell.theme-liquid-glass .form-select:hover,
+.app-shell.theme-liquid-glass .form-textarea:hover {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(4, 120, 87, 0.3);
+}
+
+.app-shell.theme-liquid-glass .form-input:focus,
+.app-shell.theme-liquid-glass .form-select:focus,
+.app-shell.theme-liquid-glass .form-textarea:focus {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: #059669;
+  box-shadow: 0 0 0 3.5px rgba(5, 150, 105, 0.2), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Dispatch Center Clear Hierarchy & Separation */
+.app-shell.theme-liquid-glass .dispatch-ticket-selector-strip {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.1rem 0.65rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(4, 120, 87, 0.38) transparent;
+}
+
+.app-shell.theme-liquid-glass .dispatch-ticket-selector-strip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.app-shell.theme-liquid-glass .dispatch-ticket-selector-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell.theme-liquid-glass .dispatch-ticket-selector-strip::-webkit-scrollbar-thumb {
+  background: rgba(4, 120, 87, 0.32);
+  border-radius: 9999px;
+}
+
+.app-shell.theme-liquid-glass .dispatch-selector-chip.active {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(217, 119, 6, 0.65) !important;
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.3) !important;
+}
+
+.app-shell.theme-liquid-glass .dispatch-complaint-summary {
+  border-left: 4px solid #047857 !important;
+  padding: 1.2rem !important;
+}
+
+.app-shell.theme-liquid-glass .dispatch-complaint-summary .summary-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #06110a;
+  letter-spacing: -0.015em;
+  margin-top: 0.35rem;
+}
+
+.app-shell.theme-liquid-glass .dispatch-complaint-summary .summary-code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #047857;
+  margin-bottom: 0.85rem;
+}
+
+/* Rank #1 Candidate Visual Emphasis */
+.app-shell.theme-liquid-glass .candidate-card:first-child {
+  border: 1.5px solid rgba(4, 120, 87, 0.45) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(236, 253, 245, 0.72) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    0 14px 32px rgba(4, 120, 87, 0.14) !important;
+}
+
+.app-shell.theme-liquid-glass .candidate-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(4, 120, 87, 0.45) !important;
+}
+
+/* Prevent awkward mid-word truncation inside Dispatch metric cells */
+.candidate-metrics-grid .metric-item,
+.factor-chip,
+.metric-value {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  line-height: 1.3;
+}
+
+/* Department Workload Grid — Fixes "1 Resolved2 Total" bug & Adds Progress Bars */
+.department-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .department-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .department-analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dept-stat-card {
+  padding: 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dept-stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.resolution-progress-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(6, 17, 10, 0.08);
+  overflow: hidden;
+}
+
+.resolution-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dept-stat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #475569;
+  padding-top: 0.1rem;
+}
+
+/* Heavy Liquid Glass Toasts */
+.toast-viewport {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.app-shell.theme-liquid-glass .toast-card {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(248, 253, 250, 0.72) 100%
+  );
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    0 16px 38px rgba(6, 17, 10, 0.14),
+    0 4px 12px rgba(4, 120, 87, 0.1);
+  animation: toastSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toast-success .toast-icon-wrap {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.toast-error .toast-icon-wrap {
+  background: rgba(239, 68, 68, 0.16);
+  color: #b91c1c;
+}
+
+.toast-info .toast-icon-wrap {
+  background: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+
+.toast-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.toast-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #06110a;
+  line-height: 1.25;
+}
+
+.toast-subtext {
+  font-size: 0.76rem;
+  color: #334155;
+  line-height: 1.35;
+}
+
+.toast-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.toast-close-btn:hover {
+  background: rgba(6, 17, 10, 0.08);
+  color: #06110a;
+}
+
+.toast-close-btn:active {
+  transform: scale(0.9);
+}
+
+.toast-progress-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  animation: toastProgress linear forwards;
+}
+
+.toast-success .toast-progress-bar { background: linear-gradient(90deg, #059669, #34d399); }
+.toast-error .toast-progress-bar { background: linear-gradient(90deg, #dc2626, #f87171); }
+.toast-info .toast-progress-bar { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+@keyframes toastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Floating Heavy Liquid Glass Mobile Bottom Dock — Legible Over Any Content */
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  .app-shell.theme-liquid-glass .mobile-bottom-nav.floating-liquid-dock {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    height: 62px;
+    padding: 6px;
+    border-radius: 9999px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.80) 0%,
+      rgba(240, 252, 246, 0.72) 100%
+    );
+    backdrop-filter: blur(32px) saturate(210%);
+    -webkit-backdrop-filter: blur(32px) saturate(210%);
+    border: 1.25px solid rgba(255, 255, 255, 0.96);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(4, 120, 87, 0.14),
+      0 16px 40px rgba(6, 17, 10, 0.18),
+      0 4px 12px rgba(4, 120, 87, 0.12);
+    z-index: 1080;
+  }
+
+  .floating-liquid-dock .bottom-nav-item {
+    height: 100%;
+    border-radius: 9999px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #1e293b;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: background 0.22s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  }
+
+  .floating-liquid-dock .bottom-nav-item:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.65);
+    color: #047857;
+  }
+
+  .floating-liquid-dock .bottom-nav-item:active {
+    transform: scale(0.92);
+  }
+
+  .floating-liquid-dock .bottom-nav-item.active {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 6px 16px rgba(4, 120, 87, 0.32);
+  }
+
+  .toast-viewport {
+    top: auto;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    max-width: none;
+  }
+}
+
+/* Proper, Balanced, Liquid Glass Footer (No Fake Email) */
+.app-shell.theme-liquid-glass .footer-wrapper.compact-glass-footer {
+  margin-top: 2rem;
+  padding: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(236, 253, 245, 0.78) 100%
+  );
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.footer-proper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.25rem;
+}
+
+.footer-proper-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.footer-proper-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.footer-proper-text .footer-brand-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #06110a;
+}
+
+.footer-proper-text .footer-brand-sub {
+  font-size: 0.72rem;
+  color: #475569;
+}
+
+.footer-proper-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.footer-proper-links button {
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.footer-proper-links button:hover {
+  background: rgba(255, 255, 255, 0.75);
+  color: #047857;
+  transform: translateY(-1px);
+}
+
+.footer-brand-icon.compact {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .app-shell.theme-liquid-glass .footer-wrapper.compact-glass-footer {
+    margin-top: 1.25rem;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .footer-proper-row {
+    padding: 0.75rem 1rem;
+  }
+
+  .main-content {
+    padding-bottom: 1rem;
   }
 }

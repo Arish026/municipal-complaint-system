@@ -1,119 +1,40 @@
 'use client';
 
 import React from 'react';
-import {
-  Building2,
-  ShieldCheck,
-  MapPin,
-  Clock,
-  Mail,
-  Droplets,
-  Construction,
-  Trash2,
-  Lightbulb,
-  ShieldAlert,
-  Trees,
-} from 'lucide-react';
+import { Building2 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const jumpTo = (buttonId: string) => {
+    const target = document.getElementById(buttonId);
+    if (target) {
+      target.click();
+    }
+  };
+
   return (
-    <footer className="footer-wrapper">
-      {/* Main Footer Directory */}
-      <div className="container footer-main-grid">
-        {/* Column 1: Corporation Identity */}
-        <div className="footer-col brand-col">
-          <div className="footer-brand">
-            <div className="footer-brand-icon">
-              <Building2 size={20} strokeWidth={2.2} />
-            </div>
-            <div>
-              <span className="footer-brand-title">Karachi Metropolitan Corporation</span>
-              <span className="footer-brand-sub">Civic Grievance &amp; Redressal System</span>
-            </div>
-          </div>
-          <p className="footer-brand-desc">
-            Direct municipal care and transparent grievance tracking for Karachi residents across all 7 districts.
-          </p>
-          <div className="footer-cert-badge">
-            <ShieldCheck size={14} color="var(--primary-moss)" />
-            <span>Verified Civic Dispatch Platform</span>
+    <footer className="footer-wrapper compact-glass-footer">
+      <div className="container footer-proper-row">
+        <div className="footer-proper-brand">
+          <span className="footer-brand-icon compact">
+            <Building2 size={15} strokeWidth={2.2} />
+          </span>
+          <div className="footer-proper-text">
+            <span className="footer-brand-title">Karachi Municipal Corporation</span>
+            <span className="footer-brand-sub">Civic Redressal Portal &middot; &copy; 2026</span>
           </div>
         </div>
 
-        {/* Column 2: Civic Services */}
-        <div className="footer-col">
-          <h4 className="footer-col-title">Karachi Agencies</h4>
-          <ul className="footer-links-list">
-            <li>
-              <a href="#portal-nav-citizen">
-                <Droplets size={13} />
-                <span>KWSC Water Supply</span>
-              </a>
-            </li>
-            <li>
-              <a href="#portal-nav-citizen">
-                <Construction size={13} />
-                <span>KMC Roads &amp; Works</span>
-              </a>
-            </li>
-            <li>
-              <a href="#portal-nav-citizen">
-                <Trash2 size={13} />
-                <span>SSWMB Solid Waste</span>
-              </a>
-            </li>
-            <li>
-              <a href="#portal-nav-citizen">
-                <Lightbulb size={13} />
-                <span>K-Electric Street Lighting</span>
-              </a>
-            </li>
-            <li>
-              <a href="#portal-nav-citizen">
-                <ShieldAlert size={13} />
-                <span>Sindh Health Vector Control</span>
-              </a>
-            </li>
-            <li>
-              <a href="#portal-nav-citizen">
-                <Trees size={13} />
-                <span>KMC Parks &amp; Forestry</span>
-              </a>
-            </li>
-          </ul>
-        </div>
+        <nav className="footer-proper-links hide-on-mobile" aria-label="Footer Navigation">
+          <button type="button" onClick={() => jumpTo('portal-nav-citizen')}>Report</button>
+          <button type="button" onClick={() => jumpTo('portal-nav-track')}>Track</button>
+          <button type="button" onClick={() => jumpTo('portal-nav-staff')}>Staff</button>
+          <button type="button" onClick={() => jumpTo('portal-nav-admin')}>Dispatch</button>
+        </nav>
 
-        {/* Column 3: Contact & Hours */}
-        <div className="footer-col">
-          <h4 className="footer-col-title">Municipal Depots</h4>
-          <div className="footer-contact-items">
-            <div className="footer-contact-item">
-              <MapPin size={14} />
-              <span>Civic Centre, University Road, Gulshan-e-Iqbal, Karachi</span>
-            </div>
-            <div className="footer-contact-item">
-              <Clock size={14} />
-              <span>Town Hall Depots: Mon – Sun (24/7 Field Response)</span>
-            </div>
-            <div className="footer-contact-item">
-              <Mail size={14} />
-              <span>grievances@karachicity.gov.pk</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Sub-Footer Bar */}
-      <div className="footer-bottom-bar">
-        <div className="container footer-bottom-content">
-          <div className="footer-copy">
-            &copy; 2026 Karachi Municipal Corporation. Public Redressal Portal.
-          </div>
-          <div className="footer-status-indicator">
-            <span className="footer-pulse-dot" />
-            <span>Services Operational</span>
-          </div>
-        </div>
+        <span className="footer-status-indicator">
+          <span className="footer-pulse-dot" />
+          <span>Operational</span>
+        </span>
       </div>
     </footer>
   );

@@ -12,37 +12,33 @@ interface ErrorModalProps {
 
 export const ErrorModal: React.FC<ErrorModalProps> = ({
   isOpen,
-  title = 'Grievance Submission Incomplete',
+  title = 'Please check a few details',
   errors,
   onClose,
 }) => {
   if (!isOpen || errors.length === 0) return null;
 
   return (
-    <div className="modal-overlay error-modal-overlay" onClick={onClose} role="alertdialog">
+    <div className="modal-overlay error-modal-overlay" onClick={onClose} role="alertdialog" aria-modal="true">
       <div className="modal-dialog error-modal-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header error-modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <div className="error-icon-bubble">
-              <AlertCircle size={20} color="#993030" strokeWidth={2.2} />
+              <AlertCircle size={19} color="#b91c1c" strokeWidth={2.3} />
             </div>
             <div>
-              <h3 className="modal-title" style={{ color: '#852929' }}>{title}</h3>
-              <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                Please review required fields before dispatching
+              <h3 className="modal-title" style={{ color: '#991b1b' }}>{title}</h3>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                Fix these quick items to submit
               </span>
             </div>
           </div>
-          <button className="modal-close-btn" onClick={onClose} aria-label="Close error popup">
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
         <div className="modal-body error-modal-body">
-          <p className="error-modal-lead">
-            The municipal system requires valid details for crew dispatch and SMS confirmation:
-          </p>
-
           <ul className="error-list">
             {errors.map((err, idx) => (
               <li key={idx} className="error-list-item">
@@ -57,10 +53,10 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
           <button
             type="button"
             className="btn-pill-primary btn-sm"
-            style={{ background: '#993030' }}
+            style={{ background: 'linear-gradient(135deg, #b91c1c, #dc2626)' }}
             onClick={onClose}
           >
-            <span>Correct Highlighted Fields</span>
+            <span>Fix Fields</span>
             <ArrowRight size={13} />
           </button>
         </div>

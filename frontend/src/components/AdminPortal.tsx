@@ -28,7 +28,6 @@ import {
   MapPin,
   User,
   Wrench,
-  Database,
 } from 'lucide-react';
 
 interface AdminPortalProps {
@@ -125,9 +124,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <span className="hero-pill" style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }}>
               Command Center
             </span>
-            <h2 className="civic-card-title">Municipal Dispatch &amp; Operations Center</h2>
+            <h2 className="civic-card-title">Operations Overview</h2>
             <p className="civic-card-desc">
-              Multi-factor technician assignment, SLA compliance metrics, and escalation alerts.
+              Crew assignments, resolution rates, and overdue alerts.
             </p>
           </div>
         </div>
@@ -187,17 +186,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <span className="hero-pill" style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }}>
                 Multi-Factor Assignment Engine
               </span>
-              <span className="hero-pill" style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                <Database size={11} />
-                <span>ACID Atomic Dispatch</span>
-              </span>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                FR-04 &amp; FR-05
-              </span>
+
             </div>
             <h3 className="civic-card-title">Intelligent Field Crew Dispatch</h3>
             <p className="civic-card-desc">
-              Work order allocation computed across <strong>4 Operational Factors</strong>: Workload Queue (35%), Specialization Match (30%), Geographic Depot Proximity (20%), and SLA Urgency (15%).
+              Ranked by workload, skill match, proximity, and urgency.
             </p>
           </div>
 
@@ -218,10 +211,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <div style={{ marginTop: '1rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
             <span style={{ fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Select Grievance To Dispatch ({unassignedComplaints.length} Unassigned / {complaints.length} Total):
+              Select Ticket ({unassignedComplaints.length} unassigned of {complaints.length})
             </span>
             <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-              Click ticket to calculate multi-factor rankings
+              Tap to rank matching crews
             </span>
           </div>
 
@@ -548,10 +541,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       <div className="civic-card">
         <div className="civic-card-header">
           <div>
-            <span className="hero-pill">FR-08 Governance</span>
-            <h3 className="civic-card-title">Department Workload &amp; Resolution Ratios</h3>
+            <h3 className="civic-card-title">Department Workload</h3>
             <p className="civic-card-desc">
-              Capacity monitoring across all 6 Karachi municipal services.
+              Resolution progress across all 6 city agencies.
             </p>
           </div>
         </div>
@@ -595,8 +587,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <div className="dept-stat-footer">
-                <span>{dept.resolved} Resolved</span>
-                <span>{dept.total} Total Grievances</span>
+                <span>{dept.resolved} resolved</span>
+                <span>{dept.total} total</span>
               </div>
             </div>
           ))}

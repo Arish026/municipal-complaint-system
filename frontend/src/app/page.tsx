@@ -74,17 +74,9 @@ export default function Home() {
 
     if (notify) {
       if (res.connected) {
-        addToast(
-          'success',
-          'Synced with live server',
-          `Response time: ${res.health.latencyMs || 20}ms`
-        );
+        addToast('success', 'All caught up', 'Showing the latest updates.');
       } else {
-        addToast(
-          'info',
-          'Working offline',
-          'Backend unreachable — showing saved browser data.'
-        );
+        addToast('info', 'Offline mode', 'Showing your saved copy until connection returns.');
       }
     }
   };
@@ -135,8 +127,8 @@ export default function Home() {
     } catch (err) {
       addToast(
         'error',
-        'Submission Rejected',
-        err instanceof Error ? err.message : 'Please review your inputs and try again.'
+        'Could not submit issue',
+        err instanceof Error ? err.message : 'Please check your details and try again.'
       );
     }
   };
@@ -159,8 +151,8 @@ export default function Home() {
     } catch (err) {
       addToast(
         'error',
-        'Update Failed',
-        err instanceof Error ? err.message : 'Could not update work order.'
+        'Could not save update',
+        err instanceof Error ? err.message : 'Please try again in a moment.'
       );
     }
   };
@@ -174,8 +166,8 @@ export default function Home() {
     } catch (err) {
       addToast(
         'error',
-        'Decision Failed',
-        err instanceof Error ? err.message : 'Could not record supervisor decision.'
+        'Could not save decision',
+        err instanceof Error ? err.message : 'Please try again in a moment.'
       );
     }
   };
@@ -190,8 +182,8 @@ export default function Home() {
     } catch (err) {
       addToast(
         'error',
-        'Assignment Failed',
-        err instanceof Error ? err.message : 'Could not assign staff to complaint.'
+        'Could not assign crew',
+        err instanceof Error ? err.message : 'Please try again in a moment.'
       );
     }
   };
@@ -227,24 +219,24 @@ export default function Home() {
       ? citizenTab === 'track'
         ? {
             badge: 'Live Status',
-            title: 'Track Your Complaint',
-            subtitle: 'Enter a ticket number or phone to follow crew dispatch and resolution progress.',
+            title: 'Track a Complaint',
+            subtitle: 'Check real-time progress with your ticket code or mobile number.',
           }
         : {
-            badge: 'Karachi Civic Portal',
-            title: 'Report a Municipal Issue',
-            subtitle: 'Pin the exact spot on the map, pick the responsible agency, and receive an instant tracking code.',
+            badge: 'Karachi Portal',
+            title: 'Report an Issue',
+            subtitle: 'Pin the spot, pick the agency, and get your tracking code.',
           }
       : activePortal === 'staff'
       ? {
-          badge: 'Field Operations',
-          title: 'Technician Workdesk',
-          subtitle: 'Review assigned repair orders, log inspection notes, and update job completion.',
+          badge: 'Field Desk',
+          title: 'Technician Jobs',
+          subtitle: 'View assigned orders and update completion status.',
         }
       : {
-          badge: 'Command Center',
-          title: 'Dispatch & SLA Oversight',
-          subtitle: 'Match incoming grievances to available crews and keep resolution timelines on track.',
+          badge: 'Operations',
+          title: 'Dispatch Center',
+          subtitle: 'Assign crews and monitor response times.',
         };
 
   return (

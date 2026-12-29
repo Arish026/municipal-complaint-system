@@ -3,14 +3,12 @@
 import React, { useState } from 'react';
 import {
   Building2,
-  User,
+  PlusCircle,
   Wrench,
   BarChart3,
-  Plus,
   Search,
   Menu,
   X,
-  Home,
 } from 'lucide-react';
 
 export type PortalTab = 'citizen' | 'staff' | 'admin';
@@ -38,13 +36,68 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handlePortalSwitch = (portal: PortalTab, tab?: 'submit' | 'track') => {
-    setActivePortal(portal);
-    if (portal === 'citizen' && tab && setCitizenTab) {
-      setCitizenTab(tab);
+  const scrollTopSmooth = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    setMobileMenuOpen(false);
   };
+
+  const navItems = [
+    {
+      id: 'report',
+      navDomId: 'portal-nav-citizen',
+      label: 'Report',
+      hint: 'Submit a new issue',
+      icon: PlusCircle,
+      active: activePortal === 'citizen' && citizenTab === 'submit',
+      onClick: () => {
+        setActivePortal('citizen');
+        setCitizenTab?.('submit');
+        onNewComplaintClick();
+        setMobileMenuOpen(false);
+        scrollTopSmooth();
+      },
+    },
+    {
+      id: 'track',
+      navDomId: 'portal-nav-track',
+      label: 'Track',
+      hint: 'Check ticket status',
+      icon: Search,
+      active: activePortal === 'citizen' && citizenTab === 'track',
+      onClick: () => {
+        onTrackClick();
+        setMobileMenuOpen(false);
+        scrollTopSmooth();
+      },
+    },
+    {
+      id: 'staff',
+      navDomId: 'portal-nav-staff',
+      label: 'Staff',
+      hint: 'Assigned field jobs',
+      icon: Wrench,
+      active: activePortal === 'staff',
+      onClick: () => {
+        setActivePortal('staff');
+        setMobileMenuOpen(false);
+        scrollTopSmooth();
+      },
+    },
+    {
+      id: 'dispatch',
+      navDomId: 'portal-nav-admin',
+      label: 'Dispatch',
+      hint: 'Assign crews & SLAs',
+      icon: BarChart3,
+      active: activePortal === 'admin',
+      onClick: () => {
+        setActivePortal('admin');
+        setMobileMenuOpen(false);
+        scrollTopSmooth();
+      },
+    },
+  ];
 
   return (
     <>
@@ -54,235 +107,157 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Brand */}
             <div
               className="brand-section"
-              onClick={() => handlePortalSwitch('citizen', 'submit')}
+              onClick={navItems[0].onClick}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  handlePortalSwitch('citizen', 'submit');
+                  navItems[0].onClick();
                 }
               }}
               role="button"
               tabIndex={0}
-              aria-label="Navigate to Home"
+              aria-label="Go to Report Issue"
             >
               <div className="brand-icon-box">
-                <Building2 size={20} strokeWidth={2.2} />
+                <Building2 size={19} strokeWidth={2.2} />
               </div>
               <div className="brand-title-wrap">
                 <span className="brand-title">
                   Karachi <span className="brand-accent">Redressal</span>
                 </span>
-                <span className="brand-subtitle">Municipal Services Portal</span>
               </div>
             </div>
 
-            {/* Clean Navigation Rail */}
-            <nav className="portal-tabs-nav" aria-label="Portal Selection">
-              <button
-                id="portal-nav-citizen"
-                className={`portal-tab-btn ${activePortal === 'citizen' && citizenTab === 'submit' ? 'active' : ''}`}
-                onClick={() => handlePortalSwitch('citizen', 'submit')}
-              >
-                <User size={14} strokeWidth={2.2} />
-                <span>Citizen Portal</span>
-              </button>
-
-              <button
-                id="portal-nav-track"
-                className={`portal-tab-btn ${activePortal === 'citizen' && citizenTab === 'track' ? 'active' : ''}`}
-                onClick={() => {
-                  onTrackClick();
-                  setMobileMenuOpen(false);
-                }}
-              >
-                <Search size={14} strokeWidth={2.2} />
-                <span>Live Tracker</span>
-              </button>
-
-              <button
-                id="portal-nav-staff"
-                className={`portal-tab-btn ${activePortal === 'staff' ? 'active' : ''}`}
-                onClick={() => handlePortalSwitch('staff')}
-              >
-                <Wrench size={14} strokeWidth={2.2} />
-                <span>Staff Workdesk</span>
-              </button>
-
-              <button
-                id="portal-nav-admin"
-                className={`portal-tab-btn ${activePortal === 'admin' ? 'active' : ''}`}
-                onClick={() => handlePortalSwitch('admin')}
-              >
-                <BarChart3 size={14} strokeWidth={2.2} />
-                <span>Dispatch Center</span>
-              </button>
+            {/* Consolidated 4-Tab Desktop Rail */}
+            <nav className="portal-tabs-nav" aria-label="Portal Navigation">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    id={item.navDomId}
+                    type="button"
+                    className={`portal-tab-btn ${item.active ? 'active' : ''}`}
+                    aria-current={item.active ? 'page' : undefined}
+                    onClick={item.onClick}
+                  >
+                    <Icon size={14} strokeWidth={2.2} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </nav>
 
-            {/* Minimal Right Actions */}
+            {/* Right Status Indicator */}
             <div className="nav-actions-desktop">
               <button
                 type="button"
                 className={`nav-status-chip ${backendConnected ? 'connected' : 'cached'}`}
-                title={backendConnected ? 'Connected to live backend — click to refresh' : 'Using cached data — click to reconnect'}
+                title={backendConnected ? 'Connected — click to refresh' : 'Offline — click to reconnect'}
                 onClick={onReconnect}
               >
                 <span className={`status-dot-pulse ${backendConnected ? 'dot-online' : 'dot-offline'}`} />
                 <span>{backendConnected ? 'Live' : 'Offline'}</span>
               </button>
-
-              <button
-                id="btn-quick-file-complaint"
-                className="btn-pill-primary btn-sm"
-                onClick={onNewComplaintClick}
-              >
-                <Plus size={14} strokeWidth={2.5} />
-                <span>Report Issue</span>
-              </button>
             </div>
 
             <button
               id="mobile-nav-toggle"
+              type="button"
               className="mobile-hamburger-btn"
               aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
-
-        {/* Mobile Drawer */}
       </header>
 
-        {mobileMenuOpen && (
-          <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
-            <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
-              <div className="mobile-drawer-header">
-                <div className="brand-section">
-                  <div className="brand-icon-box sm">
-                    <Building2 size={16} />
-                  </div>
-                  <div>
-                    <div className="brand-title" style={{ fontSize: '0.98rem' }}>
-                      Karachi <span style={{ color: '#047857' }}>Redressal</span>
-                    </div>
-                    <span className="brand-subtitle">Municipal Services</span>
-                  </div>
+      {/* Full-Viewport Liquid Glass Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
+          <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-drawer-header">
+              <div className="brand-section">
+                <div className="brand-icon-box sm">
+                  <Building2 size={16} />
                 </div>
-                <button className="btn-icon-close" onClick={() => setMobileMenuOpen(false)} aria-label="Close Menu">
-                  <X size={18} />
-                </button>
+                <div className="brand-title" style={{ fontSize: '0.98rem' }}>
+                  Karachi <span style={{ color: '#047857' }}>Redressal</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-icon-close"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close Menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="mobile-drawer-body">
+              <div className="mobile-nav-group">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`mobile-nav-item ${item.active ? 'active' : ''}`}
+                      onClick={item.onClick}
+                    >
+                      <div className="mobile-item-icon">
+                        <Icon size={17} />
+                      </div>
+                      <div className="mobile-item-text">
+                        <strong>{item.label}</strong>
+                        <span>{item.hint}</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="mobile-drawer-body">
-                <div className="mobile-nav-group">
-                  <button
-                    className={`mobile-nav-item ${activePortal === 'citizen' && citizenTab === 'submit' ? 'active' : ''}`}
-                    onClick={() => handlePortalSwitch('citizen', 'submit')}
-                  >
-                    <div className="mobile-item-icon"><User size={17} /></div>
-                    <div className="mobile-item-text">
-                      <strong>Citizen Portal</strong>
-                      <span>Report civic issues &amp; get a ticket</span>
-                    </div>
-                  </button>
-
-                  <button
-                    className={`mobile-nav-item ${activePortal === 'citizen' && citizenTab === 'track' ? 'active' : ''}`}
-                    onClick={() => {
-                      onTrackClick();
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    <div className="mobile-item-icon"><Search size={17} /></div>
-                    <div className="mobile-item-text">
-                      <strong>Live Tracker</strong>
-                      <span>Check status &amp; progress timeline</span>
-                    </div>
-                  </button>
-
-                  <button
-                    className={`mobile-nav-item ${activePortal === 'staff' ? 'active' : ''}`}
-                    onClick={() => handlePortalSwitch('staff')}
-                  >
-                    <div className="mobile-item-icon"><Wrench size={17} /></div>
-                    <div className="mobile-item-text">
-                      <strong>Staff Workdesk</strong>
-                      <span>Assigned field jobs &amp; updates</span>
-                    </div>
-                  </button>
-
-                  <button
-                    className={`mobile-nav-item ${activePortal === 'admin' ? 'active' : ''}`}
-                    onClick={() => handlePortalSwitch('admin')}
-                  >
-                    <div className="mobile-item-icon"><BarChart3 size={17} /></div>
-                    <div className="mobile-item-text">
-                      <strong>Dispatch Center</strong>
-                      <span>Assign crews &amp; monitor SLAs</span>
-                    </div>
-                  </button>
-                </div>
-
-                <div className="mobile-drawer-actions">
-                  <button
-                    className="btn-pill-primary"
-                    style={{ width: '100%', justifyContent: 'center' }}
-                    onClick={() => {
-                      onNewComplaintClick();
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    <Plus size={15} strokeWidth={2.5} />
-                    <span>Report Issue</span>
-                  </button>
-                </div>
+              <div className="mobile-drawer-actions">
+                <button
+                  type="button"
+                  className={`nav-status-chip ${backendConnected ? 'connected' : 'cached'}`}
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.6rem 1rem' }}
+                  onClick={() => {
+                    onReconnect?.();
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <span className={`status-dot-pulse ${backendConnected ? 'dot-online' : 'dot-offline'}`} />
+                  <span>{backendConnected ? 'Live — Tap to Sync' : 'Offline — Tap to Reconnect'}</span>
+                </button>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-
-      {/* Mobile Bottom Nav */}
-      <nav className="mobile-bottom-nav hide-on-desktop" aria-label="Mobile Navigation">
-        <button
-          className={`bottom-nav-item ${activePortal === 'citizen' && citizenTab === 'submit' ? 'active' : ''}`}
-          onClick={() => handlePortalSwitch('citizen', 'submit')}
-        >
-          <Home size={18} />
-          <span>Home</span>
-        </button>
-
-        <button className="bottom-nav-item" onClick={onNewComplaintClick}>
-          <div className="bottom-nav-lodge-bubble">
-            <Plus size={18} strokeWidth={3} />
-          </div>
-          <span>Report</span>
-        </button>
-
-        <button
-          className={`bottom-nav-item ${activePortal === 'citizen' && citizenTab === 'track' ? 'active' : ''}`}
-          onClick={onTrackClick}
-        >
-          <Search size={18} />
-          <span>Track</span>
-        </button>
-
-        <button
-          className={`bottom-nav-item ${activePortal === 'staff' ? 'active' : ''}`}
-          onClick={() => setActivePortal('staff')}
-        >
-          <Wrench size={18} />
-          <span>Staff</span>
-        </button>
-
-        <button
-          className={`bottom-nav-item ${activePortal === 'admin' ? 'active' : ''}`}
-          onClick={() => setActivePortal('admin')}
-        >
-          <BarChart3 size={18} />
-          <span>Dispatch</span>
-        </button>
+      {/* Floating Heavy Liquid Glass Mobile Bottom Pill */}
+      <nav className="mobile-bottom-nav floating-liquid-dock hide-on-desktop" aria-label="Mobile Navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`bottom-nav-item ${item.active ? 'active' : ''}`}
+              aria-current={item.active ? 'page' : undefined}
+              onClick={item.onClick}
+            >
+              <span className="bottom-nav-icon-wrap">
+                <Icon size={18} strokeWidth={item.active ? 2.5 : 2} />
+              </span>
+              <span className="bottom-nav-label">{item.label}</span>
+            </button>
+          );
+        })}
       </nav>
     </>
   );

@@ -81,7 +81,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
             <span className="hero-pill">Field Operations</span>
             <h2 className="civic-card-title">Technician Desk</h2>
             <p className="civic-card-desc">
-              Manage work orders, log inspection notes, and confirm repairs.
+              Update job progress and inspection notes.
             </p>
           </div>
 
@@ -175,7 +175,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
                         ORDER #{order.work_order_id.toString().padStart(4, '0')}
                       </span>
                       <span style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#0369a1', background: '#e0f2fe', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #bae6fd' }}>
-                        FK: CMP-{order.complaint_id.toString().padStart(4, '0')}
+                        Ticket CMP-{order.complaint_id.toString().padStart(4, '0')}
                       </span>
                     </div>
                     <h3 className="work-order-title">

@@ -7,6 +7,9 @@ import { ErrorModal } from './ErrorModal';
 import {
   sanitizePlainText,
   sanitizePhoneInput,
+  formatPakPhoneInput,
+  normalizePersonName,
+  formatTicketOrPhoneQuery,
   isValidPakPhone,
   isValidPersonName,
   sanitizeSearchQuery,
@@ -32,7 +35,6 @@ import {
   Trees,
   Filter,
   Eye,
-  Activity,
   Compass,
 } from 'lucide-react';
 
@@ -167,34 +169,34 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     const cleanDescription = sanitizePlainText(description, 2000, true);
 
     if (!cleanName) {
-      errors.name = 'Resident full name is required.';
-      list.push('Full Name: Please enter your complete name.');
+      errors.name = 'Please enter your full name.';
+      list.push('Full Name is required.');
     } else if (!isValidPersonName(cleanName)) {
-      errors.name = 'Use 3–100 letters only (no HTML, symbols, or digits).';
-      list.push('Full Name: Enter a valid name using letters, spaces, dots, or hyphens.');
+      errors.name = 'Use letters and spaces only (at least 3 characters).';
+      list.push('Full Name should use letters and spaces only.');
     }
 
     if (!cleanPhone) {
-      errors.phone = 'Karachi contact mobile number is required.';
-      list.push('Mobile Phone: Valid 11-digit mobile number required (03XX-XXXXXXX).');
+      errors.phone = 'Please enter your mobile number.';
+      list.push('Mobile Number is required (e.g. 0300-1234567).');
     } else if (!isValidPakPhone(cleanPhone)) {
-      errors.phone = 'Enter a valid Pakistani mobile number (03XX-XXXXXXX or +923XXXXXXXXX).';
-      list.push('Mobile Phone: Format should be 0300-1234567 or +923001234567.');
+      errors.phone = 'Enter all 11 digits starting with 03 (e.g. 0300-1234567).';
+      list.push('Mobile Number must be 11 digits like 0300-1234567.');
     }
 
     if (!cleanAddress || cleanAddress.length < 5) {
-      errors.address = 'Residential address must be at least 5 characters.';
-      list.push('Residential Address: Required for municipal inspector verification.');
+      errors.address = 'Add a short street or block address.';
+      list.push('Address needs at least 5 characters.');
     }
 
     if (!cleanLocation || cleanLocation.length < 6) {
-      errors.location = 'Specify landmark or pin on the map (min 6 characters).';
-      list.push('Incident Location: Pinpoint location on map or enter landmark (e.g., Near Disco Bakery).');
+      errors.location = 'Pin the spot on the map or enter a nearby landmark.';
+      list.push('Issue Location needs a map pin or landmark.');
     }
 
     if (!cleanDescription || cleanDescription.length < 10) {
-      errors.description = 'Provide a clear problem description (min 10 characters).';
-      list.push('Problem Description: Must describe the hazard or severity (minimum 10 characters).');
+      errors.description = 'Briefly describe the issue (at least 10 characters).';
+      list.push('Description needs at least 10 characters.');
     }
 
     setFieldErrors(errors);
@@ -208,24 +210,20 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     if (!validateForm()) {
       setIsErrorModalOpen(true);
       if (onShowToast) {
-        onShowToast('error', 'Form Incomplete', 'Please correct the highlighted fields.');
+        onShowToast('error', 'A few fields need attention', 'Please fix the highlighted fields below.');
       }
       return;
     }
 
     onSubmitComplaint({
       citizenName: sanitizePlainText(citizenName, 100, false),
-      phone: sanitizePhoneInput(phone),
+      phone: formatPakPhoneInput(phone),
       address: sanitizePlainText(address, 300, false),
       departmentId: selectedDeptId,
       category: sanitizePlainText(category, 100, false),
       description: sanitizePlainText(description, 2000, true),
       location: sanitizePlainText(location, 255, false),
     });
-
-    if (onShowToast) {
-      onShowToast('success', 'Grievance Registered', 'Assigned to Karachi municipal field crew.');
-    }
   };
 
   const searchResults = useMemo(() => {
@@ -262,43 +260,14 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-      {/* Sub-Navigation Toggle */}
-      <div className="citizen-sub-nav">
-        <div className="segmented-toggle">
-          <button
-            id="tab-btn-file-grievance"
-            className={`segmented-toggle-btn ${activeTab === 'submit' ? 'active' : ''}`}
-            onClick={() => setActiveTab('submit')}
-          >
-            <FileText size={15} strokeWidth={2} />
-            <span>Lodge Grievance</span>
-          </button>
-          <button
-            id="tab-btn-track-inquiry"
-            className={`segmented-toggle-btn ${activeTab === 'track' ? 'active' : ''}`}
-            onClick={() => setActiveTab('track')}
-          >
-            <Search size={15} strokeWidth={2} />
-            <span>Live Tracker</span>
-          </button>
-        </div>
-
-        <div className="active-records-counter">
-          <Activity size={13} color="var(--primary-moss)" />
-          <span>Active Karachi Registry:</span>
-          <strong>{complaints.length} Registered</strong>
-        </div>
-      </div>
-
       {/* VIEW 1: LODGE GRIEVANCE */}
       {activeTab === 'submit' && (
         <div id="citizen-form-section" className="civic-card">
           <div className="civic-card-header">
             <div>
-              <span className="hero-pill">Citizen Assistance</span>
-              <h2 className="civic-card-title">File a Grievance</h2>
+              <h2 className="civic-card-title">New Issue</h2>
               <p className="civic-card-desc">
-                Select target agency, pinpoint Karachi location via map or GPS, and receive an instant tracking ticket.
+                Share your details, pin the spot, and get a tracking code.
               </p>
             </div>
           </div>
@@ -312,7 +281,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   <span>1. Contact Details</span>
                 </span>
                 <span className="form-section-subtitle">
-                  Required for SMS notification &amp; inspector site visit
+                  For ticket updates
                 </span>
               </div>
 
@@ -325,12 +294,20 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   <input
                     id="input-citizen-name"
                     type="text"
+                    autoComplete="name"
                     className={`form-input ${fieldErrors.name ? 'input-error' : ''}`}
-                    placeholder="e.g. Syed Murtaza Zaidi"
+                    placeholder="Your full name"
                     value={citizenName}
                     onChange={(e) => {
                       setCitizenName(e.target.value);
                       if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
+                    }}
+                    onBlur={(e) => {
+                      const formatted = normalizePersonName(e.target.value);
+                      if (formatted) setCitizenName(formatted);
+                      if (formatted && !isValidPersonName(formatted)) {
+                        setFieldErrors((prev) => ({ ...prev, name: 'Use letters and spaces only (at least 3 characters).' }));
+                      }
                     }}
                   />
                   {fieldErrors.name && (
@@ -341,17 +318,28 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 <div className="form-group">
                   <label className="form-label" htmlFor="input-citizen-phone">
                     <Phone size={13} />
-                    <span>Mobile Phone (03XX-XXXXXXX) *</span>
+                    <span>Mobile Number *</span>
                   </label>
                   <input
                     id="input-citizen-phone"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={12}
                     className={`form-input ${fieldErrors.phone ? 'input-error' : ''}`}
                     placeholder="0300-1234567"
                     value={phone}
                     onChange={(e) => {
-                      setPhone(e.target.value);
-                      if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                      const formatted = formatPakPhoneInput(e.target.value);
+                      setPhone(formatted);
+                      if (fieldErrors.phone && isValidPakPhone(formatted)) {
+                        setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                      }
+                    }}
+                    onBlur={() => {
+                      if (phone && !isValidPakPhone(phone)) {
+                        setFieldErrors((prev) => ({ ...prev, phone: 'Enter all 11 digits starting with 03 (e.g. 0300-1234567).' }));
+                      }
                     }}
                   />
                   {fieldErrors.phone && (
@@ -367,8 +355,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   <input
                     id="input-citizen-address"
                     type="text"
+                    autoComplete="street-address"
                     className={`form-input ${fieldErrors.address ? 'input-error' : ''}`}
-                    placeholder="e.g. Flat 402, Al-Ghafoor Heights, Block 13-D, Gulshan-e-Iqbal"
+                    placeholder="House / flat, street, block, area"
                     value={address}
                     onChange={(e) => {
                       setAddress(e.target.value);
@@ -546,10 +535,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
           <div className="civic-card">
             <div className="civic-card-header">
               <div>
-                <span className="hero-pill">Real-Time Verification</span>
-                <h2 className="civic-card-title">Live Grievance Tracker</h2>
+                <h2 className="civic-card-title">Track a Ticket</h2>
                 <p className="civic-card-desc">
-                  Enter your ticket ID or phone number to check field inspection notes across Karachi.
+                  Search by ticket code or mobile number.
                 </p>
               </div>
             </div>
@@ -561,9 +549,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   id="input-track-ticket-search"
                   type="text"
                   className="tracking-search-input"
-                  placeholder="e.g. 1, CMP-0001, or 0300-2415981..."
+                  placeholder="Ticket code (CMP-0041) or 0300-1234567"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => setSearchQuery(formatTicketOrPhoneQuery(e.target.value))}
                 />
                 {searchQuery && (
                   <button
@@ -578,7 +566,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
               {/* Sample Ticket Chips */}
               <div className="quick-presets-row">
-                <span className="preset-label">Sample Karachi Tickets:</span>
+                <span className="preset-label">Quick Lookup:</span>
                 {complaints.slice(0, 4).map((c) => (
                   <button
                     key={c.complaint_id}
