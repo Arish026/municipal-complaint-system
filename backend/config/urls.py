@@ -34,7 +34,30 @@ def health_check(request):
     )
 
 
+def api_root(request):
+    return JsonResponse(
+        {
+            "service": "Municipal Complaint Management System (MCMS) API",
+            "status": "running",
+            "frontend_url": "http://localhost:3000",
+            "endpoints": {
+                "health": "/api/health/",
+                "departments": "/api/departments/",
+                "staff": "/api/staff/",
+                "citizens": "/api/citizens/",
+                "complaints": "/api/complaints/",
+                "track": "/api/complaints/track/?id=1",
+                "work_orders": "/api/work-orders/",
+                "agent_alerts": "/api/agent/alerts/",
+                "reports": "/api/reports/",
+                "admin": "/admin/",
+            },
+        }
+    )
+
+
 urlpatterns = [
+    path("", api_root, name="api_root"),
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health_check"),
     path("api/health", health_check),

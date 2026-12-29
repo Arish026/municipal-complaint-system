@@ -37,12 +37,9 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
   onUpdateWorkOrder,
 }) => {
   const [selectedStaffId, setSelectedStaffId] = useState<number>(staffList[0]?.staff_id || 1);
-
-  React.useEffect(() => {
-    if (staffList.length > 0 && !staffList.some((st) => st.staff_id === selectedStaffId)) {
-      setSelectedStaffId(staffList[0].staff_id);
-    }
-  }, [staffList, selectedStaffId]);
+  const effectiveStaffId = staffList.some((st) => st.staff_id === selectedStaffId)
+    ? selectedStaffId
+    : (staffList[0]?.staff_id ?? 0);
   const [statusFilter, setStatusFilter] = useState<'ALL' | WorkOrderStatus>('ALL');
 
   const [activeEditingOrder, setActiveEditingOrder] = useState<WorkOrder | null>(null);
@@ -51,18 +48,18 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
   const [isUpdating, setIsUpdating] = useState(false);
 
   const currentStaff = useMemo(
-    () => staffList.find((s) => s.staff_id === selectedStaffId) || staffList[0],
-    [staffList, selectedStaffId]
+    () => staffList.find((s) => s.staff_id === effectiveStaffId) || staffList[0],
+    [staffList, effectiveStaffId]
   );
 
   const staffOrders = useMemo(() => {
     return workOrders.filter((order) => {
-      const matchStaff = order.staff_id === selectedStaffId;
+      const matchStaff = order.staff_id === effectiveStaffId;
       if (!matchStaff) return false;
       if (statusFilter === 'ALL') return true;
       return order.work_status === statusFilter;
     });
-  }, [workOrders, selectedStaffId, statusFilter]);
+  }, [workOrders, effectiveStaffId, statusFilter]);
 
   const handleOpenEdit = (order: WorkOrder) => {
     setActiveEditingOrder(order);
@@ -104,7 +101,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
             <select
               id="select-active-technician"
               className="form-select sm"
-              value={selectedStaffId}
+              value={effectiveStaffId}
               onChange={(e) => setSelectedStaffId(Number(e.target.value))}
             >
               {staffList.map((s) => (

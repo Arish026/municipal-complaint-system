@@ -60,7 +60,7 @@ export default function Home() {
 
   // Backend Connectivity
   const [backendConnected, setBackendConnected] = useState<boolean>(false);
-  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [, setIsSyncing] = useState<boolean>(false);
 
   // Ticket Receipt Modal
   const [recentTicket, setRecentTicket] = useState<Complaint | null>(null);
@@ -115,9 +115,25 @@ export default function Home() {
     }
   };
 
-  // Mount effect: initial sync
+  // Mount effect: initial async sync
   useEffect(() => {
-    refreshData(false);
+    let active = true;
+    loadInitialAppData()
+      .then((res) => {
+        if (!active) return;
+        setBackendConnected(res.connected);
+        setDepartments(res.departments);
+        setStaffList(res.staff);
+        setComplaints(res.complaints);
+        setWorkOrders(res.workOrders);
+        setAuditLogs(res.auditLogs);
+      })
+      .catch(() => {
+        // Fallback already loaded from localStorage initializers
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Compute live KPI metrics
@@ -150,7 +166,7 @@ export default function Home() {
     status: WorkOrderStatus,
     actionNotes?: string
   ) => {
-    const { updatedOrder, isLive } = await syncUpdateWorkOrder(workOrderId, status, actionNotes);
+    const { isLive } = await syncUpdateWorkOrder(workOrderId, status, actionNotes);
     setWorkOrders(getStoredWorkOrders());
     setComplaints(getStoredComplaints());
     addToast(

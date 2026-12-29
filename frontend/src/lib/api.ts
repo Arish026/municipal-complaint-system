@@ -98,10 +98,11 @@ export async function checkBackendHealth(): Promise<BackendHealthResponse> {
       counts: data.counts,
       latencyMs,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const errorObj = err instanceof Error ? err : null;
     return {
       healthy: false,
-      error: err.name === 'AbortError' ? 'Connection timed out' : (err.message || 'Network unreachable'),
+      error: errorObj?.name === 'AbortError' ? 'Connection timed out' : (errorObj?.message || 'Network unreachable'),
     };
   }
 }
@@ -270,7 +271,7 @@ export async function apiUpdateWorkOrderStatus(
   status: WorkOrderStatus,
   actionNotes?: string
 ): Promise<WorkOrder> {
-  const payload: Record<string, any> = { work_status: status };
+  const payload: Record<string, unknown> = { work_status: status };
   if (actionNotes !== undefined) {
     payload.action_taken = actionNotes;
   }
@@ -324,7 +325,7 @@ export async function apiDecideAuditLog(
 /**
  * Fetch administrative KPI analytics report.
  */
-export async function apiGetReports(): Promise<any> {
+export async function apiGetReports(): Promise<Record<string, unknown>> {
   const res = await fetchWithTimeout(`${API_BASE_URL}/reports/`);
   if (!res.ok) throw new Error(`Failed to load KPI reports (HTTP ${res.status})`);
   return res.json();

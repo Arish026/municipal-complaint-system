@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   allowedDevOrigins: ['172.22.192.1', 'localhost', '127.0.0.1'],
   async rewrites() {
     return [

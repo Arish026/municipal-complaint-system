@@ -114,19 +114,6 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     onTabChange?.(tab);
   };
 
-  React.useEffect(() => {
-    if (controlledTab) {
-      setInternalTab(controlledTab);
-    }
-  }, [controlledTab]);
-
-  React.useEffect(() => {
-    if (trackedComplaintId) {
-      setActiveTab('track');
-      setSearchQuery(trackedComplaintId.toString());
-    }
-  }, [trackedComplaintId]);
-
   // Form State: EMPTY by default so subtle, greyed out hints vanish on first stroke
   const [citizenName, setCitizenName] = useState('');
   const [phone, setPhone] = useState('');
@@ -148,6 +135,14 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   const [searchQuery, setSearchQuery] = useState(
     trackedComplaintId ? trackedComplaintId.toString() : '1'
   );
+  const [prevTrackedId, setPrevTrackedId] = useState<number | null | undefined>(trackedComplaintId);
+  if (trackedComplaintId !== prevTrackedId) {
+    setPrevTrackedId(trackedComplaintId);
+    if (trackedComplaintId) {
+      setInternalTab('track');
+      setSearchQuery(trackedComplaintId.toString());
+    }
+  }
   const [filterDept, setFilterDept] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
 
