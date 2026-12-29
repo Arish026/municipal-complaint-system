@@ -4,6 +4,7 @@ Django settings for Municipal Complaint Management System (MCMS).
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -79,13 +80,32 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database configuration
 # Uses PostgreSQL if DB_HOST / DB_NAME is set,
 # otherwise falls back to SQLite3 for dev/testing.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_NAME = os.getenv("DB_NAME", os.getenv("POSTGRES_DB", ""))
 DB_USER = os.getenv("DB_USER", os.getenv("POSTGRES_USER", ""))
 DB_PASSWORD = os.getenv("DB_PASSWORD", os.getenv("POSTGRES_PASSWORD", ""))
 DB_HOST = os.getenv("DB_HOST", "")
 DB_PORT = os.getenv("DB_PORT", "5432")
 
-if DB_HOST:
+if DATABASE_URL:
+    _parsed = urlparse(DATABASE_URL)
+    _query = parse_qs(_parsed.query)
+    _db_options = {}
+    if "sslmode" in _query and _query["sslmode"]:
+        _db_options["sslmode"] = _query["sslmode"][0]
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": (_parsed.path or "/postgres").lstrip("/"),
+            "USER": _parsed.username or "postgres",
+            "PASSWORD": _parsed.password or "",
+            "HOST": _parsed.hostname or "localhost",
+            "PORT": str(_parsed.port or 5432),
+            "CONN_MAX_AGE": 600,
+            "OPTIONS": _db_options,
+        }
+    }
+elif DB_HOST:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -152,4 +172,10 @@ CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CORS_ALLOWED_ORIGINS", DEFAULT_CORS).split(",")
     if origin.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", os.getenv("CORS_ALLOWED_ORIGINS", DEFAULT_CORS)).split(",")
+    if origin.strip() and origin.strip().startswith(("http://", "https://"))
 ]

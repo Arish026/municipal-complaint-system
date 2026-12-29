@@ -152,6 +152,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Drawer */}
+      </header>
+
         {mobileMenuOpen && (
           <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
             <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
@@ -239,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
         )}
-      </header>
+
 
       {/* Mobile Bottom Nav */}
       <nav className="mobile-bottom-nav hide-on-desktop" aria-label="Mobile Navigation">
