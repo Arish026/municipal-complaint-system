@@ -38,11 +38,12 @@ def normalize_phone(value):
         raise serializers.ValidationError("Phone number must be text.")
     cleaned = re.sub(r"[^0-9+\-\s]", "", value).strip()
     compact = re.sub(r"[\s\-]", "", cleaned)
-    if len(compact) < 8 or len(compact) > 15:
+    digits_only = compact.lstrip("+")
+    if len(digits_only) < 8 or len(digits_only) > 15:
         raise serializers.ValidationError(
             "Phone number must contain between 8 and 15 digits."
         )
-    if not PAK_PHONE_RE.match(compact) and not compact.isdigit():
+    if not PAK_PHONE_RE.match(compact) and not re.match(r"\+?[0-9]{8,15}$", compact):
         raise serializers.ValidationError(
             "Enter a valid Pakistani mobile number (e.g., 0300-1234567 or +923001234567)."
         )

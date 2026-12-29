@@ -96,3 +96,4 @@ postgres_data/
 *.sql.gz
 *.dump
 docker-compose.override.yml
+*.tsbuildinfo

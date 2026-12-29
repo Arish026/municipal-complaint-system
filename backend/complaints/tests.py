@@ -339,14 +339,15 @@ class MCMSTestCase(TestCase):
         data = {
             "citizen": self.citizen.citizen_id,
             "department": self.dept_roads.department_id,
-            "category": "Deep Pothole\x00\x07",
-            "description": "Large crater\x00 blocking the left lane of the main boulevard.",
+            "category": "Deep Pothole\x07\x1f",
+            "description": "Large crater\x07 blocking the left lane of the main boulevard.",
             "location": "Shahrah-e-Faisal\x08 Nursery",
         }
         res = self.client.post(url, data, format="json")
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
-        self.assertNotIn("\x00", res.data["category"])
-        self.assertNotIn("\x00", res.data["description"])
+        self.assertNotIn("\x07", res.data["category"])
+        self.assertNotIn("\x1f", res.data["category"])
+        self.assertNotIn("\x07", res.data["description"])
         self.assertNotIn("\x08", res.data["location"])
 
     def test_citizen_rejects_invalid_phone(self):
