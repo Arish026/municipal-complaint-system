@@ -195,7 +195,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           {bestMatchCandidate && currentDispatchComplaint?.status !== 'Resolved' && (
-            <button
+            <button type="button"
               id="btn-auto-dispatch-best"
               className="btn-pill-primary"
               style={{ background: '#064e3b', borderColor: '#047857', padding: '0.55rem 1.1rem' }}
@@ -411,14 +411,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           <div className="segmented-toggle">
-            <button
+            <button type="button"
               id="btn-alert-tab-pending"
               className={`segmented-toggle-btn ${activeAlertTab === 'pending' ? 'active' : ''}`}
               onClick={() => setActiveAlertTab('pending')}
             >
               Pending Reviews ({pendingAlerts.length})
             </button>
-            <button
+            <button type="button"
               id="btn-alert-tab-resolved"
               className={`segmented-toggle-btn ${activeAlertTab === 'resolved' ? 'active' : ''}`}
               onClick={() => setActiveAlertTab('resolved')}
@@ -466,7 +466,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.75rem' }}>
-                    <button
+                    <button type="button"
                       id={`btn-reject-alert-${alert.audit_id}`}
                       className="btn-pill-secondary btn-sm"
                       onClick={() => onResolveDecision(alert.audit_id, 'Rejected')}
@@ -474,7 +474,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <XCircle size={14} />
                       <span>Dismiss Recommendation</span>
                     </button>
-                    <button
+                    <button type="button"
                       id={`btn-approve-alert-${alert.audit_id}`}
                       className="btn-pill-primary btn-sm"
                       style={{ background: '#064e3b' }}

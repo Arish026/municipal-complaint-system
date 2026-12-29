@@ -554,7 +554,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                   onChange={(e) => setSearchQuery(formatTicketOrPhoneQuery(e.target.value))}
                 />
                 {searchQuery && (
-                  <button
+                  <button type="button"
                     className="tracking-clear-btn"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search query"
@@ -742,7 +742,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                       </td>
                       <td>{new Date(c.complaint_date).toLocaleDateString()}</td>
                       <td>
-                        <button
+                        <button type="button"
                           className="btn-pill-secondary btn-sm"
                           onClick={() => {
                             setSearchQuery(c.complaint_id.toString());
@@ -784,7 +784,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                       </span>
                     </div>
 
-                    <button
+                    <button type="button"
                       className="btn-pill-secondary btn-sm"
                       style={{ width: '100%', marginTop: '0.5rem', justifyContent: 'center' }}
                       onClick={() => {

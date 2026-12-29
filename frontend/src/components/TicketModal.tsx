@@ -32,10 +32,25 @@ export const TicketModal: React.FC<TicketModalProps> = ({
 
   const ticketCode = `CMP-${complaint.complaint_id.toString().padStart(4, '0')}`;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(ticketCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(ticketCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      try {
+        const input = document.createElement('input');
+        input.value = ticketCode;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setCopied(false);
+      }
+    }
   };
 
   return (
@@ -54,7 +69,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
               </span>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             className="modal-close-btn"
             aria-label="Close"
@@ -69,7 +84,7 @@ export const TicketModal: React.FC<TicketModalProps> = ({
           <div className="modal-ticket-highlight">
             <span className="modal-ticket-caption">Tracking Ticket</span>
             <div className="modal-ticket-code">{ticketCode}</div>
-            <button
+            <button type="button"
               id="btn-copy-ticket-ref"
               onClick={handleCopy}
               className="btn-pill-secondary btn-sm"
@@ -123,10 +138,10 @@ export const TicketModal: React.FC<TicketModalProps> = ({
 
         {/* Footer */}
         <div className="modal-footer">
-          <button className="btn-pill-secondary btn-sm" onClick={onClose}>
+          <button type="button" className="btn-pill-secondary btn-sm" onClick={onClose}>
             Done
           </button>
-          <button
+          <button type="button"
             id="btn-modal-track-now"
             className="btn-pill-primary btn-sm"
             onClick={() => {

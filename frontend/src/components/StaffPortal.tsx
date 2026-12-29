@@ -144,7 +144,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
       <div className="staff-filter-bar">
         <div className="segmented-toggle">
           {(['ALL', 'Assigned', 'In Progress', 'Completed'] as const).map((filter) => (
-            <button
+            <button type="button"
               key={filter}
               id={`filter-workorder-${filter.toLowerCase().replace(' ', '-')}`}
               className={`segmented-toggle-btn ${statusFilter === filter ? 'active' : ''}`}
@@ -212,7 +212,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
                     <Calendar size={12} />
                     <span>{new Date(order.assigned_date).toLocaleDateString()}</span>
                   </div>
-                  <button
+                  <button type="button"
                     id={`btn-update-order-${order.work_order_id}`}
                     className="btn-pill-primary btn-sm"
                     onClick={() => handleOpenEdit(order)}

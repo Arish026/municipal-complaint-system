@@ -202,7 +202,7 @@ export const updateWorkOrderStatus = (
   orders[orderIndex] = updatedOrder;
   saveWorkOrders(orders);
 
-  // Synchronize Complaint Status according to FR-06
+  // Synchronize Complaint Status with updated work order
   let updatedComplaint: Complaint | undefined;
   const complaintIndex = complaints.findIndex((c) => c.complaint_id === existingOrder.complaint_id);
   if (complaintIndex !== -1) {

@@ -81,6 +81,12 @@ export function humanizeApiError(status?: number, fallback: string = 'Something 
   return fallback;
 }
 
+function isLocalHostname(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+}
+
 async function fetchWithTimeout(
   url: string,
   options: RequestInit = {},
@@ -110,7 +116,7 @@ async function fetchWithTimeout(
     if (res.ok) return res;
     if (
       url.startsWith('/api') &&
-      typeof window !== 'undefined' &&
+      isLocalHostname() &&
       (res.status === 502 || res.status === 503 || res.status === 504)
     ) {
       const directUrl = url.replace('/api', 'http://127.0.0.1:8000/api');
@@ -119,7 +125,7 @@ async function fetchWithTimeout(
     }
     return res;
   } catch (err) {
-    if (url.startsWith('/api') && typeof window !== 'undefined') {
+    if (url.startsWith('/api') && isLocalHostname()) {
       try {
         const directUrl = url.replace('/api', 'http://127.0.0.1:8000/api');
         return await tryFetch(directUrl);
