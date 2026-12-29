@@ -210,7 +210,7 @@ export default function Home() {
   };
 
   return (
-    <div className="app-shell font-scale-normal theme-high-contrast">
+    <div className={`app-shell font-scale-${fontSizeLevel} ${highContrast ? "theme-high-contrast" : "theme-liquid-glass"}`}>
       {/* Toast Notification Viewport */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
@@ -234,7 +234,7 @@ export default function Home() {
       <main className="main-content">
         {/* Simplified DBMS Context Header */}
         <section className="civic-hero-wrap" style={{ marginBottom: '1.25rem' }}>
-          <div className="civic-hero-card" style={{ padding: '1.25rem 1.75rem', background: '#ffffff', borderColor: '#e2e8f0', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)' }}>
+          <div className="civic-hero-card glass-surface" style={{ padding: '1.25rem 1.75rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
@@ -258,19 +258,19 @@ export default function Home() {
 
               {/* Compact Database Entity Count Strip */}
               <div className="hero-stats-row" style={{ marginTop: 0, gap: '0.65rem' }}>
-                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem' }}>
                   <span className="hero-stat-number" style={{ fontSize: '1.05rem', color: '#047857' }}>{stats.totalComplaints}</span>
                   <span className="hero-stat-label" style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Complaints (D2)</span>
                 </div>
-                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem' }}>
                   <span className="hero-stat-number" style={{ fontSize: '1.05rem', color: '#d97706' }}>{workOrders.length}</span>
                   <span className="hero-stat-label" style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Work Orders (D5)</span>
                 </div>
-                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem' }}>
                   <span className="hero-stat-number" style={{ fontSize: '1.05rem', color: '#059669' }}>{departments.length}</span>
                   <span className="hero-stat-label" style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Agencies (D3)</span>
                 </div>
-                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                <div className="hero-stat-chip" style={{ padding: '0.35rem 0.75rem' }}>
                   <span className="hero-stat-number" style={{ fontSize: '1.05rem', color: '#b45309' }}>{staffList.length}</span>
                   <span className="hero-stat-label" style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Staff (D4)</span>
                 </div>

@@ -66,6 +66,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div
               className="brand-section"
               onClick={() => handlePortalSwitch('citizen', 'submit')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handlePortalSwitch('citizen', 'submit');
+                }
+              }}
               role="button"
               tabIndex={0}
               aria-label="Navigate to Home"
@@ -139,6 +145,31 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Desktop Actions & Status */}
             <div className="nav-actions-desktop">
+              {/* Compact Accessibility Controls */}
+              <div className="a11y-control-group glass-pill" role="group" aria-label="Text size">
+                {(['normal', 'large', 'larger'] as const).map((level, idx) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`a11y-btn ${fontSizeLevel === level ? 'active' : ''}`}
+                    onClick={() => onFontSizeChange(level)}
+                    title={`Font size: ${level}`}
+                    aria-pressed={fontSizeLevel === level}
+                  >
+                    {idx === 0 ? 'A-' : idx === 1 ? 'A' : 'A+'}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`a11y-contrast-toggle glass-pill ${highContrast ? 'active' : ''}`}
+                onClick={onToggleHighContrast}
+                title={highContrast ? 'Switch to Liquid Glass theme' : 'Enable High Contrast mode'}
+                aria-pressed={highContrast}
+              >
+                {highContrast ? 'HC' : 'Glass'}
+              </button>
+
               {/* Database Live Connectivity Badge */}
               <div
                 className={`nav-status-chip ${backendConnected ? 'connected' : 'cached'}`}

@@ -251,3 +251,60 @@ class MCMSTestCase(TestCase):
         alert.refresh_from_db()
         self.assertEqual(alert.supervisor_decision, "Approved")
         self.assertIsNotNone(alert.decision_timestamp)
+
+    def test_fr04_register_complaint_with_existing_citizen_id(self):
+        url = reverse("complaint-list")
+        data = {
+            "citizen": self.citizen.citizen_id,
+            "department": self.dept_water.department_id,
+            "category": "Water Pipeline Burst",
+            "description": "Burst pipe flooding the service lane near block entrance.",
+            "location": "Gulshan Block 13-D",
+        }
+        res = self.client.post(url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["citizen_id"], self.citizen.citizen_id)
+
+    def test_fr06_completion_date_persisted(self):
+        complaint = Complaint.objects.create(
+            citizen=self.citizen,
+            department=self.dept_roads,
+            category="Missing Manhole Cover",
+            description="Open manhole near bus stop posing traffic danger.",
+            location="University Road",
+            status=Complaint.STATUS_ASSIGNED,
+        )
+        wo_url = reverse("work-order-list")
+        res_wo = self.client.post(
+            wo_url,
+            {
+                "complaint": complaint.complaint_id,
+                "staff": self.staff_roads.staff_id,
+                "work_status": "Assigned",
+            },
+            format="json",
+        )
+        wo_id = res_wo.data["work_order_id"]
+        detail_url = reverse("work-order-detail", kwargs={"pk": wo_id})
+        res_patch = self.client.patch(
+            detail_url,
+            {"work_status": "Completed", "action_taken": "Installed new cast-iron cover."},
+            format="json",
+        )
+        self.assertEqual(res_patch.status_code, status.HTTP_200_OK)
+        self.assertIsNotNone(res_patch.data["completion_date"])
+
+    def test_fr09_decide_invalid_staff_returns_404(self):
+        alert = DecisionAuditLog.objects.create(
+            alert_type="Overdue Alert",
+            explanation="Ticket pending queue assignment for over 72 hours.",
+            suggested_action="Escalate to Department Head.",
+            supervisor_decision="Pending",
+        )
+        decide_url = reverse("agent-alert-decide", kwargs={"pk": alert.audit_id})
+        res = self.client.post(
+            decide_url,
+            {"decision": "Approved", "staff_id": 99999},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)

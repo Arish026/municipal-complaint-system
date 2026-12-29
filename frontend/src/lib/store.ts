@@ -304,13 +304,27 @@ export const calculateStats = (
     (a) => a.alert_type === 'Overdue Alert' && a.supervisor_decision === 'Pending'
   ).length;
 
+  const completedDurations = workOrders
+    .filter((w) => w.work_status === 'Completed' && w.completion_date && w.assigned_date)
+    .map((w) => {
+      const start = new Date(w.assigned_date).getTime();
+      const end = new Date(w.completion_date as string).getTime();
+      return Math.max(0, (end - start) / 3600000);
+    })
+    .filter((hrs) => Number.isFinite(hrs));
+
+  const avgResolutionHours =
+    completedDurations.length > 0
+      ? Math.round((completedDurations.reduce((a, b) => a + b, 0) / completedDurations.length) * 10) / 10
+      : 0;
+
   return {
     totalComplaints,
     pendingCount,
     inProgressCount,
     resolvedCount,
     overdueCount,
-    avgResolutionHours: 14.2,
+    avgResolutionHours,
   };
 };
 

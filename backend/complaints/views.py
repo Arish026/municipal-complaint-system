@@ -32,7 +32,7 @@ class CitizenViewSet(viewsets.ModelViewSet):
     serializer_class = CitizenSerializer
 
     def create(self, request, *args, **kwargs):
-        phone = request.data.get("phone", "").strip()
+        phone = str(request.data.get("phone") or "").strip()
         if Citizen.objects.filter(phone=phone).exists():
             return Response(
                 {
@@ -185,6 +185,13 @@ class ComplaintViewSet(viewsets.ModelViewSet):
     def assign_staff(self, request, pk=None):
         """FR-05: Multi-factor dispatch assignment of staff to complaint."""
         complaint = self.get_object()
+        if complaint.status in (Complaint.STATUS_CLOSED, Complaint.STATUS_REJECTED):
+            return Response(
+                {
+                    "detail": f"Cannot assign staff to a {complaint.status.lower()} complaint."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         staff_id = request.data.get("staff_id")
         action_notes = request.data.get(
             "action_notes", "Dispatched via Multi-Factor Decision Engine."
@@ -263,19 +270,21 @@ class WorkOrderViewSet(viewsets.ModelViewSet):
     def partial_update(self, request, *args, **kwargs):
         """FR-06: Synchronize WORK_ORDER.work_status with COMPLAINT.status."""
         instance = self.get_object()
-        new_status = request.data.get("work_status")
-        action_taken = request.data.get("action_taken")
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
 
-        if new_status and new_status == WorkOrder.STATUS_COMPLETED:
-            instance.completion_date = timezone.now()
+        new_status = serializer.validated_data.get("work_status", instance.work_status)
+        extra_fields = {}
+        if (
+            new_status == WorkOrder.STATUS_COMPLETED
+            and not serializer.validated_data.get("completion_date")
+        ):
+            extra_fields["completion_date"] = max(timezone.now(), instance.assigned_date)
 
-        if action_taken:
-            instance.action_taken = action_taken
-
-        response = super().partial_update(request, *args, **kwargs)
+        updated_order = serializer.save(**extra_fields)
 
         # Synchronize linked complaint status
-        complaint = instance.complaint
+        complaint = updated_order.complaint
         if new_status == WorkOrder.STATUS_IN_PROGRESS:
             complaint.status = Complaint.STATUS_IN_PROGRESS
             complaint.save(update_fields=["status"])
@@ -283,7 +292,7 @@ class WorkOrderViewSet(viewsets.ModelViewSet):
             complaint.status = Complaint.STATUS_RESOLVED
             complaint.save(update_fields=["status"])
 
-        return response
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class DecisionAuditLogViewSet(viewsets.ModelViewSet):
@@ -306,7 +315,7 @@ class DecisionAuditLogViewSet(viewsets.ModelViewSet):
         """Supervisor sign-off on alert."""
         audit_log = self.get_object()
         decision = request.data.get("decision")
-        staff_id = request.data.get("staff_id", 1)
+        staff_id = request.data.get("staff_id")
 
         if decision not in ["Approved", "Rejected"]:
             return Response(
@@ -314,8 +323,17 @@ class DecisionAuditLogViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        decided_by = None
+        if staff_id is not None:
+            decided_by = Staff.objects.filter(staff_id=staff_id).first()
+            if not decided_by:
+                return Response(
+                    {"detail": "Supervisor staff record not found."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
         audit_log.supervisor_decision = decision
-        audit_log.decided_by_staff_id = staff_id
+        audit_log.decided_by_staff = decided_by
         audit_log.decision_timestamp = timezone.now()
         audit_log.save(
             update_fields=[
@@ -391,6 +409,21 @@ class ReportsView(APIView):
                 }
             )
 
+        # 4. Real Mean Time To Resolution (hours) from completed work orders
+        completed_orders = WorkOrder.objects.filter(
+            work_status=WorkOrder.STATUS_COMPLETED,
+            completion_date__isnull=False,
+        ).only("assigned_date", "completion_date")
+        durations_hours = [
+            max(0.0, (wo.completion_date - wo.assigned_date).total_seconds() / 3600.0)
+            for wo in completed_orders
+        ]
+        mttr_hours = (
+            round(sum(durations_hours) / len(durations_hours), 1)
+            if durations_hours
+            else 0.0
+        )
+
         return Response(
             {
                 "generated_at": now.isoformat(),
@@ -402,7 +435,7 @@ class ReportsView(APIView):
                         "between_24_and_72_hours": backlog_24_to_72h,
                         "overdue_over_72_hours": backlog_over_72h,
                     },
-                    "mean_time_to_resolution_hours": 14.2,
+                    "mean_time_to_resolution_hours": mttr_hours,
                 },
                 "departments": dept_performance,
             },

@@ -200,7 +200,10 @@ class ComplaintSerializer(serializers.ModelSerializer):
             "status",
             "work_orders",
         ]
-        read_only_fields = ["complaint_id", "ticket_code", "complaint_date", "citizen"]
+        read_only_fields = ["complaint_id", "ticket_code", "complaint_date"]
+        extra_kwargs = {
+            "citizen": {"required": False, "allow_null": True},
+        }
 
     def get_ticket_code(self, obj):
         return f"CMP-{str(obj.complaint_id).zfill(4)}"
@@ -247,6 +250,9 @@ class ComplaintSerializer(serializers.ModelSerializer):
             validated_data.pop("citizen_address_input", None)
             or validated_data.pop("address", None)
         )
+        c_name = str(c_name).strip() if c_name is not None else ""
+        c_phone = str(c_phone).strip() if c_phone is not None else ""
+        c_addr = str(c_addr).strip() if c_addr is not None else ""
 
         dept_id_alt = validated_data.pop("departmentId", None)
         if dept_id_alt and not validated_data.get("department"):
@@ -258,14 +264,10 @@ class ComplaintSerializer(serializers.ModelSerializer):
         if not citizen and c_phone:
             # Check or create citizen atomically (FR-01)
             citizen, _ = Citizen.objects.get_or_create(
-                phone=c_phone.strip(),
+                phone=c_phone,
                 defaults={
-                    "name": c_name.strip() if c_name else "Citizen",
-                    "address": (
-                        c_addr.strip()
-                        if c_addr
-                        else "Karachi Municipal Jurisdiction"
-                    ),
+                    "name": c_name or "Citizen",
+                    "address": c_addr or "Karachi Municipal Jurisdiction",
                 },
             )
             validated_data["citizen"] = citizen

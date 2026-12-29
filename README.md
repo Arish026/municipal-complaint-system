@@ -1,8 +1,8 @@
 # Municipal Complaint Management System (MCMS)
 
-[![CI Workflow](https://github.com/Asad101001/municipal-complaint-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Asad101001/municipal-complaint-system/actions)
+[![CI Workflow](https://github.com/Arish026/municipal-complaint-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Arish026/municipal-complaint-system/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2015-black?logo=next.js)](frontend/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016-black?logo=next.js)](frontend/)
 [![Django REST Framework](https://img.shields.io/badge/Backend-Django%20REST-red?logo=django)](backend/)
 [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%2016-blue?logo=postgresql)](database/)
 
@@ -390,34 +390,59 @@ flowchart TD
 
 ---
 
-## 8. Quickstart Guide
+## 8. Implementation Status & Roadmap
+
+| Area | Status | Notes |
+|---|---|---|
+| Core 3NF Schema (6 tables) | Done | `CITIZEN`, `DEPARTMENT`, `STAFF`, `COMPLAINT`, `WORK_ORDER`, `DECISION_AUDIT_LOG` with FK & `CHECK` constraints |
+| Django REST API (FR-01–FR-09) | Done | Full CRUD, tracking, dispatch assignment, work order sync, real MTTR analytics, supervisor alert sign-off |
+| Next.js 16 Liquid Glass UI | Done | Citizen, Staff, Admin, and DBMS 3NF Lab portals with translucent emerald/gold/obsidian theme + font/contrast controls |
+| Auth & Role-Based Access (JWT) | Missing | Currently `AllowAny` in DRF for easy local/course demos; add JWT/session auth before production |
+| Automated SLA Alert Generator | Missing | `DECISION_AUDIT_LOG` alerts are seeded/CRUD-managed; no background cron/Celery job scans for >72h overdue tickets yet |
+| Photo/Evidence Attachments | Missing | Complaints accept text + map coordinates only; no image upload endpoint or storage bucket |
+| Citizen SMS / Email Alerts | Missing | Ticket modal mentions SMS confirmation, but no notification gateway (Twilio/SMTP) is integrated |
+| Unified Karachi Seed SQL | Partial | `seed_db` (Django) and frontend use the Karachi dataset; `database/seed_data.sql` still holds older placeholder rows |
+| Staff/Department Admin UI | Partial | Departments and Staff are read-only in the API (`ReadOnlyModelViewSet`); manage them via Django Admin (`/admin/`) |
+
+> **DBMS Scope Note**: The database intentionally stays clean and course-friendly—6 normalized 3NF tables with primary keys, foreign keys (`ON DELETE RESTRICT` / `CASCADE` / `SET NULL`), `CHECK` constraints, and standard B-tree indexes. No stored procedures, triggers, or partitioning are required.
+
+---
+
+## 9. Quickstart Guide
 
 ### Option A: One-Command Start (Docker Compose)
 
 ```bash
-git clone https://github.com/Asad101001/municipal-complaint-system.git
+git clone https://github.com/Arish026/municipal-complaint-system.git
 cd municipal-complaint-system
 
 # Copy environment template
 cp .env.example .env
 
-# Build and start all services (PostgreSQL 16, Django DRF, Next.js 15)
+# Build and start all services (PostgreSQL 16, Django DRF, Next.js 16)
 docker compose up --build
 ```
 
 - **Frontend Portal**: [http://localhost:3000](http://localhost:3000)
 - **Backend API**: [http://localhost:8000](http://localhost:8000)
 - **PostgreSQL**: `localhost:5432` (`municipal_db`)
+- **Django Admin**: [http://localhost:8000/admin](http://localhost:8000/admin) (create a superuser with `docker compose exec backend python manage.py createsuperuser`)
+
+> **First run with Docker**: `database/schema.sql` runs automatically via Postgres initdb. To align Django migration history, run `docker compose exec backend python manage.py migrate --fake-initial`.
 
 ---
 
 ### Option B: Local Setup
 
 #### 1. Database Setup
+For the quickest local run (zero PostgreSQL setup), skip this step—Django automatically falls back to **SQLite3** when `DB_HOST` is not set.
+
+If using **PostgreSQL**:
 ```bash
 psql -U postgres -d municipal_db -f database/schema.sql
 psql -U postgres -d municipal_db -f database/seed_data.sql
 ```
+> If you initialized PostgreSQL with `database/schema.sql` before running Django migrations, run `python manage.py migrate --fake-initial` so Django doesn't try to recreate existing tables. For the Karachi dataset, prefer `python manage.py migrate` followed by `python manage.py seed_db` on an empty database.
 
 #### 2. Backend Setup (DRF)
 ```bash
@@ -444,7 +469,7 @@ npm run dev
 
 ---
 
-## 9. Synthetic Data Generator
+## 10. Synthetic Data Generator
 
 Generate fresh synthetic test data across Citizens, Departments, Staff, Complaints, Work Orders, and Audit Logs:
 

@@ -29,12 +29,17 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({
   toast,
   onDismiss,
 }) => {
+  const onDismissRef = React.useRef(onDismiss);
+  useEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      onDismiss();
+      onDismissRef.current();
     }, 4000);
     return () => clearTimeout(timer);
-  }, [onDismiss]);
+  }, []);
 
   const getIcon = () => {
     switch (toast.type) {

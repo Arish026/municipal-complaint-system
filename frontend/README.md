@@ -1,6 +1,6 @@
-# Frontend Application — Next.js 15 & Turbopack
+# Frontend Application — Next.js 16 & Turbopack
 
-Client-side municipal operations portal for the Municipal Complaint Management System (MCMS), engineered with Next.js 15, Turbopack, and high-contrast WCAG AAA typography.
+Client-side municipal operations portal for the Municipal Complaint Management System (MCMS), engineered with Next.js 16, Turbopack, and high-contrast WCAG AAA typography.
 
 ---
 
@@ -62,3 +62,8 @@ npm run build
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to view the portal.
+
+## UI Theme & Accessibility
+
+- **Liquid Glass Translucent Design**: Frosted translucent surfaces (`backdrop-filter: blur(...) saturate(...)`) over soft emerald/gold ambient gradients, preserving the Emerald (`#047857`), Gold (`#d97706`), Obsidian (`#06110a`), and Crisp White palette.
+- **Built-in Accessibility Controls**: Navbar `A-` / `A` / `A+` font-scale switcher and `Glass` / `HC` (High Contrast) mode toggle.

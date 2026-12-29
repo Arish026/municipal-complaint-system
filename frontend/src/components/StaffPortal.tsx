@@ -27,7 +27,7 @@ interface StaffPortalProps {
     workOrderId: number,
     status: WorkOrderStatus,
     actionNotes?: string
-  ) => void;
+  ) => void | Promise<void>;
 }
 
 export const StaffPortal: React.FC<StaffPortalProps> = ({
@@ -36,7 +36,13 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
   complaints,
   onUpdateWorkOrder,
 }) => {
-  const [selectedStaffId, setSelectedStaffId] = useState<number>(staffList[0]?.staff_id || 6);
+  const [selectedStaffId, setSelectedStaffId] = useState<number>(staffList[0]?.staff_id || 1);
+
+  React.useEffect(() => {
+    if (staffList.length > 0 && !staffList.some((st) => st.staff_id === selectedStaffId)) {
+      setSelectedStaffId(staffList[0].staff_id);
+    }
+  }, [staffList, selectedStaffId]);
   const [statusFilter, setStatusFilter] = useState<'ALL' | WorkOrderStatus>('ALL');
 
   const [activeEditingOrder, setActiveEditingOrder] = useState<WorkOrder | null>(null);
@@ -64,16 +70,17 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
     setActionNotes(order.action_taken || '');
   };
 
-  const handleSaveUpdate = (e: React.FormEvent) => {
+  const handleSaveUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeEditingOrder) return;
 
     setIsUpdating(true);
-    setTimeout(() => {
-      onUpdateWorkOrder(activeEditingOrder.work_order_id, editStatus, actionNotes);
-      setIsUpdating(false);
+    try {
+      await onUpdateWorkOrder(activeEditingOrder.work_order_id, editStatus, actionNotes);
       setActiveEditingOrder(null);
-    }, 200);
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return (
@@ -113,14 +120,16 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
         <div className="staff-info-banner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div className="staff-avatar-circle">
-              {currentStaff.name.charAt(0)}
+              {currentStaff ? currentStaff.name.charAt(0) : '?'}
             </div>
             <div>
               <strong style={{ fontSize: '0.95rem', color: 'var(--text-main)', display: 'block' }}>
-                {currentStaff.name}
+                {currentStaff ? currentStaff.name : 'No staff available'}
               </strong>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                {currentStaff.designation} • {currentStaff.department_name}
+                {currentStaff
+                  ? `${currentStaff.designation} • ${currentStaff.department_name}`
+                  : 'Seed the database or reconnect API to load personnel'}
               </span>
             </div>
           </div>
@@ -135,7 +144,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
             <div>
               <span style={{ color: 'var(--text-muted)', display: 'block' }}>Phone</span>
               <strong style={{ color: 'var(--text-main)', fontSize: '0.95rem' }}>
-                {currentStaff.phone}
+                {currentStaff ? currentStaff.phone : 'N/A'}
               </strong>
             </div>
           </div>
@@ -231,7 +240,7 @@ export const StaffPortal: React.FC<StaffPortalProps> = ({
         <div className="civic-card empty-orders-card">
           <Clock size={28} strokeWidth={1.5} color="var(--text-muted)" style={{ margin: '0 auto 0.5rem' }} />
           <h3>No Orders Found</h3>
-          <p>No active work orders for {currentStaff.name}.</p>
+          <p>{currentStaff ? `No active work orders for ${currentStaff.name}.` : 'No staff records loaded.'}</p>
         </div>
       )}
 

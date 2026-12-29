@@ -7,7 +7,7 @@
 ---
 
 ### 1. Technology Stack
-- **Frontend Presentation**: Next.js 15 (React 19, TypeScript, Vanilla Responsive CSS)
+- **Frontend Presentation**: Next.js 16 (React 19, TypeScript, Vanilla Responsive CSS)
 - **Application & API**: Django REST Framework (Python 3.12+, ViewSets, Serializers)
 - **Relational Database**: PostgreSQL 16 (Relational DDL, Foreign Keys, Check Constraints, Serial Sequences)
 - **Containerization**: Docker & Docker Compose

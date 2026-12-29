@@ -132,7 +132,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [selectedDeptId, setSelectedDeptId] = useState<number>(departments[0]?.department_id || 1);
-  const [category, setCategory] = useState('Dangerous Deep Pothole');
+  const [category, setCategory] = useState(departments[0]?.category_keywords?.[0] || 'Water Pipeline Burst');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
 
