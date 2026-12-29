@@ -10,14 +10,12 @@ import {
   SystemStats,
   SupervisorDecision,
 } from '../types';
-import { rankStaffForComplaint, StaffAssignmentRecommendation } from '../lib/assignmentEngine';
+import { rankStaffForComplaint } from '../lib/assignmentEngine';
 import {
-  BarChart3,
   AlertTriangle,
   CheckCircle2,
   XCircle,
   Clock,
-  TrendingUp,
   ShieldAlert,
   Building2,
   Layers,
@@ -26,16 +24,10 @@ import {
   Trash2,
   Lightbulb,
   Trees,
-  Activity,
   Zap,
   MapPin,
   User,
   Wrench,
-  Check,
-  ChevronRight,
-  Sparkles,
-  Sliders,
-  Compass,
   Database,
 } from 'lucide-react';
 

@@ -9,11 +9,32 @@ import {
   SupervisorDecision,
 } from '../types';
 
-const API_BASE_URL =
+const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (typeof window !== 'undefined' ? '/api' : 'http://127.0.0.1:8000/api');
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined' ? '/api' : 'http://127.0.0.1:8000/api')
+).replace(/\/+$/, '');
 
-const DEFAULT_TIMEOUT_MS = 4000;
+const DEFAULT_TIMEOUT_MS = 4500;
+
+export class ApiError extends Error {
+  status?: number;
+  isNetworkError: boolean;
+
+  constructor(message: string, status?: number, isNetworkError: boolean = false) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+export function isNetworkOrServerError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.isNetworkError || (err.status !== undefined && err.status >= 500);
+  }
+  return true;
+}
 
 async function fetchWithTimeout(
   url: string,
@@ -42,8 +63,12 @@ async function fetchWithTimeout(
   try {
     const res = await tryFetch(url);
     if (res.ok) return res;
-    // If relative /api returned error and we're in the browser, fallback to direct Django port 8000
-    if (url.startsWith('/api') && typeof window !== 'undefined') {
+    // Only retry direct Django port 8000 when a proxy/server error occurs (never on 4xx validation errors)
+    if (
+      url.startsWith('/api') &&
+      typeof window !== 'undefined' &&
+      (res.status === 502 || res.status === 503 || res.status === 504)
+    ) {
       const directUrl = url.replace('/api', 'http://127.0.0.1:8000/api');
       const directRes = await tryFetch(directUrl);
       if (directRes.ok) return directRes;
@@ -213,7 +238,7 @@ export async function apiRegisterComplaint(data: {
         .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
         .join(', ') ||
       `Submission failed (HTTP ${res.status})`;
-    throw new Error(message);
+    throw new ApiError(message, res.status, false);
   }
 
   return res.json();
@@ -240,7 +265,7 @@ export async function apiAssignComplaint(
 
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.detail || `Assignment failed (HTTP ${res.status})`);
+    throw new ApiError(errData.detail || `Assignment failed (HTTP ${res.status})`, res.status, false);
   }
 
   return res.json();
@@ -283,7 +308,7 @@ export async function apiUpdateWorkOrderStatus(
 
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.detail || `Work order update failed (HTTP ${res.status})`);
+    throw new ApiError(errData.detail || `Work order update failed (HTTP ${res.status})`, res.status, false);
   }
 
   return res.json();
@@ -316,7 +341,7 @@ export async function apiDecideAuditLog(
 
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.detail || `Failed to record decision (HTTP ${res.status})`);
+    throw new ApiError(errData.detail || `Failed to record decision (HTTP ${res.status})`, res.status, false);
   }
 
   return res.json();

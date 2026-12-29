@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Department,
   Staff,
@@ -109,7 +109,7 @@ export default function Home() {
     };
   }, []);
 
-  const stats: SystemStats = calculateStats(complaints, workOrders, auditLogs);
+  const stats: SystemStats = useMemo(() => calculateStats(complaints, workOrders, auditLogs), [complaints, workOrders, auditLogs]);
 
   const handleRegisterComplaint = async (data: {
     citizenName: string;
@@ -120,16 +120,25 @@ export default function Home() {
     description: string;
     location: string;
   }) => {
-    const { complaint: newRecord, isLive } = await syncRegisterComplaint(data);
-    setComplaints(getStoredComplaints());
-    setRecentTicket(newRecord);
-    addToast(
-      'success',
-      `Ticket CMP-${newRecord.complaint_id.toString().padStart(4, '0')} Created`,
-      isLive
-        ? `Routed to ${(newRecord.department_name || 'Municipal Agency').split('—')[0].trim()}.`
-        : 'Saved locally until server reconnects.'
-    );
+    try {
+      const { complaint: newRecord, isLive } = await syncRegisterComplaint(data);
+      setBackendConnected(isLive);
+      setComplaints(getStoredComplaints());
+      setRecentTicket(newRecord);
+      addToast(
+        'success',
+        `Ticket CMP-${newRecord.complaint_id.toString().padStart(4, '0')} Created`,
+        isLive
+          ? `Routed to ${(newRecord.department_name || 'Municipal Agency').split('—')[0].trim()}.`
+          : 'Saved locally until server reconnects.'
+      );
+    } catch (err) {
+      addToast(
+        'error',
+        'Submission Rejected',
+        err instanceof Error ? err.message : 'Please review your inputs and try again.'
+      );
+    }
   };
 
   const handleUpdateWorkOrder = async (
@@ -137,27 +146,54 @@ export default function Home() {
     status: WorkOrderStatus,
     actionNotes?: string
   ) => {
-    const { isLive } = await syncUpdateWorkOrder(workOrderId, status, actionNotes);
-    setWorkOrders(getStoredWorkOrders());
-    setComplaints(getStoredComplaints());
-    addToast(
-      'success',
-      `Work Order #${workOrderId} Updated`,
-      `Status set to ${status}${isLive ? '' : ' (saved locally)'}.`
-    );
+    try {
+      const { isLive } = await syncUpdateWorkOrder(workOrderId, status, actionNotes);
+      setBackendConnected(isLive);
+      setWorkOrders(getStoredWorkOrders());
+      setComplaints(getStoredComplaints());
+      addToast(
+        'success',
+        `Work Order #${workOrderId} Updated`,
+        `Status set to ${status}${isLive ? '' : ' (saved locally)'}.`
+      );
+    } catch (err) {
+      addToast(
+        'error',
+        'Update Failed',
+        err instanceof Error ? err.message : 'Could not update work order.'
+      );
+    }
   };
 
   const handleResolveDecision = async (auditId: number, decision: SupervisorDecision) => {
-    const { auditLogs: updated } = await syncResolveAuditDecision(auditId, decision);
-    setAuditLogs([...updated]);
-    addToast('info', 'Decision Recorded', `Alert #${auditId} marked ${decision.toLowerCase()}.`);
+    try {
+      const { auditLogs: updated, isLive } = await syncResolveAuditDecision(auditId, decision);
+      setBackendConnected(isLive);
+      setAuditLogs([...updated]);
+      addToast('info', 'Decision Recorded', `Alert #${auditId} marked ${decision.toLowerCase()}.`);
+    } catch (err) {
+      addToast(
+        'error',
+        'Decision Failed',
+        err instanceof Error ? err.message : 'Could not record supervisor decision.'
+      );
+    }
   };
 
   const handleAssignStaff = async (complaintId: number, staffId: number, notes?: string) => {
-    const { newWorkOrder } = await syncAssignComplaint(complaintId, staffId, notes);
-    setComplaints(getStoredComplaints());
-    setWorkOrders(getStoredWorkOrders());
-    addToast('success', `Assigned to ${newWorkOrder.staff_name || 'Field Officer'}`, 'Work order dispatched.');
+    try {
+      const { newWorkOrder, isLive } = await syncAssignComplaint(complaintId, staffId, notes);
+      setBackendConnected(isLive);
+      setComplaints(getStoredComplaints());
+      setWorkOrders(getStoredWorkOrders());
+      addToast('success', `Assigned to ${newWorkOrder.staff_name || 'Field Officer'}`, 'Work order dispatched.');
+    } catch (err) {
+      addToast(
+        'error',
+        'Assignment Failed',
+        err instanceof Error ? err.message : 'Could not assign staff to complaint.'
+      );
+    }
   };
 
   const handleTrackComplaint = (complaintId: number) => {

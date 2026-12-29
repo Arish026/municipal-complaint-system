@@ -3,20 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import { Staff, WorkOrder, Complaint, WorkOrderStatus } from '../types';
 import {
-  Wrench,
-  Check,
-  CheckCircle,
   Clock,
   MapPin,
   Calendar,
-  AlertCircle,
   FileCheck,
   Send,
-  Building2,
-  User,
   Activity,
-  Layers,
-  Database,
 } from 'lucide-react';
 
 interface StaffPortalProps {

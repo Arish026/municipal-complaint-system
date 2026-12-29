@@ -11,7 +11,6 @@ import {
   MapPin,
   Building2,
   Tag,
-  Phone,
   User,
   ShieldCheck,
 } from 'lucide-react';

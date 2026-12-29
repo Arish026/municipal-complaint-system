@@ -308,3 +308,97 @@ class MCMSTestCase(TestCase):
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
+    # -------------------------------------------------------------
+    # Security, Sanitization & Root Index Checks
+    # -------------------------------------------------------------
+    def test_root_api_index_returns_200(self):
+        res = self.client.get("/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_complaint_sanitizes_html_and_scripts(self):
+        url = reverse("complaint-list")
+        data = {
+            "citizen_name_input": "<script>alert(1)</script>Ali Khan",
+            "citizen_phone_input": "0300-1234567",
+            "citizen_address_input": "<b>Block 13-D</b>, Gulshan-e-Iqbal",
+            "department": self.dept_water.department_id,
+            "category": "Water <i>Pipeline</i> Burst",
+            "description": "<script>xss()</script>Major   water   leak near main corner gate.",
+            "location": "<div>Disco Bakery</div>   Main Road",
+        }
+        res = self.client.post(url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn("<script>", res.data["description"])
+        self.assertNotIn("alert(1)", res.data["citizen_name"])
+        self.assertNotIn("<div>", res.data["location"])
+        self.assertNotIn("<i>", res.data["category"])
+
+    def test_complaint_strips_control_chars(self):
+        url = reverse("complaint-list")
+        data = {
+            "citizen": self.citizen.citizen_id,
+            "department": self.dept_roads.department_id,
+            "category": "Deep Pothole\x00\x07",
+            "description": "Large crater\x00 blocking the left lane of the main boulevard.",
+            "location": "Shahrah-e-Faisal\x08 Nursery",
+        }
+        res = self.client.post(url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn("\x00", res.data["category"])
+        self.assertNotIn("\x00", res.data["description"])
+        self.assertNotIn("\x08", res.data["location"])
+
+    def test_citizen_rejects_invalid_phone(self):
+        url = reverse("citizen-list")
+        data = {
+            "name": "Invalid Phone User",
+            "phone": "abc-not-a-phone",
+            "address": "Clifton Block 4, Karachi",
+        }
+        res = self.client.post(url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_citizen_accepts_pakistani_mobile(self):
+        url = reverse("citizen-list")
+        data = {
+            "name": "Sara Ahmed",
+            "phone": "0321-7654321",
+            "address": "DHA Phase 6, Karachi",
+        }
+        res = self.client.post(url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["phone"], "0321-7654321")
+
+    def test_work_order_sanitizes_action_taken(self):
+        complaint = Complaint.objects.create(
+            citizen=self.citizen,
+            department=self.dept_water,
+            category="Water Pipeline Burst",
+            description="Pipe burst near main commercial street entrance.",
+            location="Saddar Empress Market",
+            status=Complaint.STATUS_ASSIGNED,
+        )
+        wo_url = reverse("work-order-list")
+        res_wo = self.client.post(
+            wo_url,
+            {
+                "complaint": complaint.complaint_id,
+                "staff": self.staff_water.staff_id,
+                "work_status": "Assigned",
+            },
+            format="json",
+        )
+        wo_id = res_wo.data["work_order_id"]
+        detail_url = reverse("work-order-detail", kwargs={"pk": wo_id})
+        res_patch = self.client.patch(
+            detail_url,
+            {
+                "work_status": "In Progress",
+                "action_taken": "<script>bad()</script>Crew dispatched with valves.",
+            },
+            format="json",
+        )
+        self.assertEqual(res_patch.status_code, status.HTTP_200_OK)
+        self.assertNotIn("<script>", res_patch.data["action_taken"])
+        self.assertIn("Crew dispatched", res_patch.data["action_taken"])

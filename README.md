@@ -481,3 +481,28 @@ python scripts/seed_synthetic_data.py database/seed_data.sql
 
 ## License
 Distributed under the MIT License. See [LICENSE](LICENSE) for more details.
+
+## Testing, Linting & CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs on every push and pull request:
+
+1. **Backend (`backend-ci`)**: `flake8 complaints config`, `python manage.py check`, `python manage.py makemigrations --check --dry-run`, and `python manage.py test` (18 tests covering FR-01–FR-09, HTML/script/control-character sanitization, phone validation, and root `/` health index).
+2. **Frontend (`frontend-ci`)**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` on Node 22.
+3. **Schema & Seed (`schema-and-seed`)**: Runs `scripts/seed_synthetic_data.py` to verify non-empty SQL output.
+
+### Running Checks Locally
+
+```bash
+# Backend (activate venv first: venv\Scripts\activate on Windows)
+cd backend
+python manage.py check
+python manage.py test
+
+# Frontend
+cd frontend
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+> **Note:** The frontend accepts either `NEXT_PUBLIC_API_BASE_URL` or `NEXT_PUBLIC_API_URL` in `frontend/.env.local` (e.g., `http://127.0.0.1:8000/api`). On the backend, always seed using `python manage.py seed_db` after `python manage.py migrate`.

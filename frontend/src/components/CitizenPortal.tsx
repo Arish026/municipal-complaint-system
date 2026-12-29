@@ -20,7 +20,6 @@ import {
   Phone,
   User,
   AlertCircle,
-  Clock,
   CheckCircle2,
   Check,
   Calendar,
@@ -35,7 +34,6 @@ import {
   Eye,
   Activity,
   Compass,
-  Database,
 } from 'lucide-react';
 
 interface CitizenPortalProps {
@@ -534,7 +532,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
               </button>
               <span className="form-privacy-note">
                 <ShieldCheck size={14} color="var(--primary-moss)" />
-                <span>Verified 3NF Relational Municipal Dispatch</span>
+                <span>Validated &amp; encrypted civic dispatch</span>
               </span>
             </div>
           </form>
@@ -592,7 +590,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                     }}
                   >
                     <CheckCircle2 size={11} />
-                    <span>CMP-000{c.complaint_id} ({c.category.split(' ')[0]})</span>
+                    <span>CMP-{c.complaint_id.toString().padStart(4, '0')} ({c.category.split(' ')[0]})</span>
                   </button>
                 ))}
               </div>
@@ -619,17 +617,6 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                     <span>Lodged: {new Date(selectedComplaint.complaint_date).toLocaleDateString()}</span>
                   </span>
                 </div>
-              </div>
-
-              {/* 3NF Relational Query Plan Breadcrumb */}
-              <div style={{ padding: '0.45rem 0.85rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 'var(--radius-sm)', margin: '0.5rem 0 0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#047857', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontFamily: 'var(--font-mono)' }}>
-                  <Database size={12} />
-                  <span>3NF Relational Plan:</span>
-                </span>
-                <code style={{ fontSize: '0.72rem', color: '#0f172a', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-                  COMPLAINT(id: {selectedComplaint.complaint_id}) ⨝ DEPARTMENT(id: {selectedComplaint.department_id}) ⨝ WORK_ORDER ⨝ STAFF
-                </code>
               </div>
 
               {/* Lifecycle Milestones */}

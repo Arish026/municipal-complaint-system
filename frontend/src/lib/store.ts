@@ -31,9 +31,9 @@ import {
   apiRegisterComplaint,
   apiUpdateWorkOrderStatus,
   apiDecideAuditLog,
-  apiTrackComplaints,
   apiAssignComplaint,
   BackendHealthResponse,
+  isNetworkOrServerError,
 } from './api';
 
 const STORAGE_KEYS = {
@@ -45,89 +45,47 @@ const STORAGE_KEYS = {
   STAFF: 'mcms_staff_khi_v2',
 };
 
-export const getStoredDepartments = (): Department[] => {
-  if (typeof window === 'undefined') return INITIAL_DEPARTMENTS;
-  const raw = localStorage.getItem(STORAGE_KEYS.DEPARTMENTS);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(INITIAL_DEPARTMENTS));
-    return INITIAL_DEPARTMENTS;
-  }
+function safeReadArray<T>(key: string, fallback: T[]): T[] {
+  if (typeof window === 'undefined') return fallback;
   try {
-    return JSON.parse(raw);
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      localStorage.setItem(key, JSON.stringify(fallback));
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      localStorage.setItem(key, JSON.stringify(fallback));
+      return fallback;
+    }
+    return parsed as T[];
   } catch {
-    return INITIAL_DEPARTMENTS;
+    return fallback;
   }
-};
+}
 
-export const getStoredStaff = (): Staff[] => {
-  if (typeof window === 'undefined') return INITIAL_STAFF;
-  const raw = localStorage.getItem(STORAGE_KEYS.STAFF);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(INITIAL_STAFF));
-    return INITIAL_STAFF;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return INITIAL_STAFF;
-  }
-};
+export function clearLocalCache(): void {
+  if (typeof window === 'undefined') return;
+  Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+}
 
-export const getStoredCitizens = (): Citizen[] => {
-  if (typeof window === 'undefined') return INITIAL_CITIZENS;
-  const raw = localStorage.getItem(STORAGE_KEYS.CITIZENS);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.CITIZENS, JSON.stringify(INITIAL_CITIZENS));
-    return INITIAL_CITIZENS;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return INITIAL_CITIZENS;
-  }
-};
+export const getStoredDepartments = (): Department[] =>
+  safeReadArray<Department>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
 
-export const getStoredComplaints = (): Complaint[] => {
-  if (typeof window === 'undefined') return INITIAL_COMPLAINTS;
-  const raw = localStorage.getItem(STORAGE_KEYS.COMPLAINTS);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.COMPLAINTS, JSON.stringify(INITIAL_COMPLAINTS));
-    return INITIAL_COMPLAINTS;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return INITIAL_COMPLAINTS;
-  }
-};
+export const getStoredStaff = (): Staff[] =>
+  safeReadArray<Staff>(STORAGE_KEYS.STAFF, INITIAL_STAFF);
 
-export const getStoredWorkOrders = (): WorkOrder[] => {
-  if (typeof window === 'undefined') return INITIAL_WORK_ORDERS;
-  const raw = localStorage.getItem(STORAGE_KEYS.WORK_ORDERS);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.WORK_ORDERS, JSON.stringify(INITIAL_WORK_ORDERS));
-    return INITIAL_WORK_ORDERS;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return INITIAL_WORK_ORDERS;
-  }
-};
+export const getStoredCitizens = (): Citizen[] =>
+  safeReadArray<Citizen>(STORAGE_KEYS.CITIZENS, INITIAL_CITIZENS);
 
-export const getStoredAuditLogs = (): DecisionAuditLog[] => {
-  if (typeof window === 'undefined') return INITIAL_AUDIT_LOGS;
-  const raw = localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS);
-  if (!raw) {
-    localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(INITIAL_AUDIT_LOGS));
-    return INITIAL_AUDIT_LOGS;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return INITIAL_AUDIT_LOGS;
-  }
-};
+export const getStoredComplaints = (): Complaint[] =>
+  safeReadArray<Complaint>(STORAGE_KEYS.COMPLAINTS, INITIAL_COMPLAINTS);
+
+export const getStoredWorkOrders = (): WorkOrder[] =>
+  safeReadArray<WorkOrder>(STORAGE_KEYS.WORK_ORDERS, INITIAL_WORK_ORDERS);
+
+export const getStoredAuditLogs = (): DecisionAuditLog[] =>
+  safeReadArray<DecisionAuditLog>(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS);
 
 export const saveDepartments = (depts: Department[]) => {
   if (typeof window !== 'undefined') {
@@ -374,13 +332,13 @@ export async function loadInitialAppData(): Promise<{
       const auditLogs =
         auditRes.status === 'fulfilled' ? auditRes.value : getStoredAuditLogs();
 
-      // Cache fresh data locally
-      saveDepartments(departments);
-      saveStaff(staff);
-      saveCitizens(citizens);
-      saveComplaints(complaints);
-      saveWorkOrders(workOrders);
-      saveAuditLogs(auditLogs);
+      // Only persist datasets that succeeded from the live API
+      if (deptRes.status === 'fulfilled' && Array.isArray(deptRes.value)) saveDepartments(deptRes.value);
+      if (staffRes.status === 'fulfilled' && Array.isArray(staffRes.value)) saveStaff(staffRes.value);
+      if (citRes.status === 'fulfilled' && Array.isArray(citRes.value)) saveCitizens(citRes.value);
+      if (cmpRes.status === 'fulfilled' && Array.isArray(cmpRes.value)) saveComplaints(cmpRes.value);
+      if (woRes.status === 'fulfilled' && Array.isArray(woRes.value)) saveWorkOrders(woRes.value);
+      if (auditRes.status === 'fulfilled' && Array.isArray(auditRes.value)) saveAuditLogs(auditRes.value);
 
       return {
         connected: true,
@@ -432,7 +390,7 @@ export async function syncRegisterComplaint(data: {
     saveComplaints(updated);
     return { complaint: liveComplaint, isLive: true };
   } catch (err) {
-    // Graceful offline fallback
+    if (!isNetworkOrServerError(err)) throw err;
     const local = registerComplaint(data);
     return { complaint: local, isLive: false };
   }
@@ -454,17 +412,19 @@ export async function syncUpdateWorkOrder(
     );
     saveWorkOrders(updatedOrders);
 
-    // Also update local complaint status if present
+    // Also update local complaint status immutably if present
     const complaints = getStoredComplaints();
-    const cIdx = complaints.findIndex((c) => c.complaint_id === liveOrder.complaint_id);
-    if (cIdx !== -1) {
-      if (status === 'In Progress') complaints[cIdx].status = 'In Progress';
-      if (status === 'Completed') complaints[cIdx].status = 'Resolved';
-      saveComplaints(complaints);
-    }
+    const updatedComplaints = complaints.map((c) => {
+      if (c.complaint_id !== liveOrder.complaint_id) return c;
+      if (status === 'In Progress') return { ...c, status: 'In Progress' as ComplaintStatus };
+      if (status === 'Completed') return { ...c, status: 'Resolved' as ComplaintStatus };
+      return c;
+    });
+    saveComplaints(updatedComplaints);
 
     return { updatedOrder: liveOrder, isLive: true };
   } catch (err) {
+    if (!isNetworkOrServerError(err)) throw err;
     const { updatedOrder } = updateWorkOrderStatus(workOrderId, status, actionNotes);
     return { updatedOrder, isLive: false };
   }
@@ -484,6 +444,7 @@ export async function syncResolveAuditDecision(
     saveAuditLogs(updatedLogs);
     return { auditLogs: updatedLogs, isLive: true };
   } catch (err) {
+    if (!isNetworkOrServerError(err)) throw err;
     const localLogs = resolveAuditDecision(auditId, decision);
     return { auditLogs: localLogs, isLive: false };
   }
@@ -558,7 +519,8 @@ export async function syncAssignComplaint(
     saveWorkOrders(updatedOrders);
 
     return { updatedComplaint: res.complaint, newWorkOrder: res.work_order, isLive: true };
-  } catch {
+  } catch (err) {
+    if (!isNetworkOrServerError(err)) throw err;
     const local = assignComplaint(complaintId, staffId, actionNotes);
     return { ...local, isLive: false };
   }

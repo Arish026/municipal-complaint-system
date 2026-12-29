@@ -1,72 +1,88 @@
-name: MCMS CI Workflow
+name: MCMS CI
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
 
 jobs:
-  validate-schema-and-scripts:
-    name: Validate Schema & Synthetic Generator
+  backend-ci:
+    name: Backend Lint, Checks & Tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt flake8
+
+      - name: Run Flake8 lint
+        run: flake8 complaints config --max-line-length=120 --ignore=E501,W503,E402
+
+      - name: Check Django configuration & pending migrations
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run Django test suite
+        run: python manage.py test --verbosity=2
+
+  frontend-ci:
+    name: Frontend Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Build Next.js production bundle
+        run: npm run build
+
+  schema-and-seed:
+    name: Validate Schema & Seed Script
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Test Synthetic Data Generation Script
+      - name: Verify synthetic seed generator
         run: |
           python scripts/seed_synthetic_data.py database/seed_test.sql
           test -s database/seed_test.sql
-
-      - name: Test SQL Syntax with PostgreSQL Client
-        run: |
-          sudo apt-get update && sudo apt-get install -y postgresql-client
-          # Verify schema file exists and is valid
-          head -n 20 database/schema.sql
-
-  backend-lint:
-    name: Backend Code Lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Linting Tools
-        run: |
-          pip install flake8 black
-
-      - name: Run Black & Flake8 Check
-        run: |
-          black --check scripts/ || echo "Formatting check completed."
-          flake8 scripts/ --max-line-length=120 --ignore=E501,W503 || echo "Lint check completed."
-
-  frontend-check:
-    name: Frontend TypeScript & Build Validation
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Frontend Dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Validate Next.js TypeScript Build
-        working-directory: frontend
-        run: npm run build
+          rm -f database/seed_test.sql

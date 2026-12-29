@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, X, ShieldAlert, ArrowRight } from 'lucide-react';
+import { AlertCircle, X, ArrowRight } from 'lucide-react';
 
 interface ErrorModalProps {
   isOpen: boolean;
