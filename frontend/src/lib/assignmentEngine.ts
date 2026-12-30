@@ -119,7 +119,7 @@ export function rankStaffForComplaint(
       specNote = `${staff.designation} (Department Specialist)`;
 
       // Keyword boost
-      for (const [key, terms] of Object.entries(SKILL_KEYWORDS)) {
+      for (const terms of Object.values(SKILL_KEYWORDS)) {
         const matchesComplaint = terms.some((t) => complaintText.includes(t));
         const matchesStaff = terms.some((t) => staffTitle.includes(t));
         if (matchesComplaint && matchesStaff) {
