@@ -110,16 +110,11 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   trackedComplaintId,
   onShowToast,
   activeTab: controlledTab,
-  onTabChange,
 }) => {
   const [internalTab, setInternalTab] = useState<'submit' | 'track'>(
     controlledTab || (trackedComplaintId ? 'track' : 'submit')
   );
   const activeTab = controlledTab ?? internalTab;
-  const setActiveTab = (tab: 'submit' | 'track') => {
-    setInternalTab(tab);
-    onTabChange?.(tab);
-  };
 
   // Form State: EMPTY by default so subtle, greyed out hints vanish on first stroke
   const [citizenName, setCitizenName] = useState('');
